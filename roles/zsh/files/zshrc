@@ -68,20 +68,23 @@ export FZF_DEFAULT_OPTS=" \
 bindkey -s ^f "tmux-sessionizer\n"
 
 # --- Prompt -----------------------------------------------------------------
-# No gap after RPROMPT, so the frame's ─╯ lines up with ─╮ on the line above.
-ZLE_RPROMPT_INDENT=0
 eval "$(starship init zsh)"
 
-# Transient prompt: collapse the previous two-line prompt to a single ❯ once
+# Transient prompt: collapse the previous two-line prompt to "<time> ❯" once
 # a command is accepted, like p10k's POWERLEVEL9K_TRANSIENT_PROMPT=always.
+# The time is when the prompt was drawn (the previous command finished), and
+# ❯ keeps the red/green it had, so scrollback still shows both.
 _starship_prompt=$PROMPT
 _starship_rprompt=$RPROMPT
 _transient_prompt_line_finish() {
-  PROMPT='%F{#a6da95}❯%f '
+  local char_color='#a6da95'
+  (( ${STARSHIP_CMD_STATUS:-0} != 0 )) && char_color='#ed8796'
+  PROMPT="%F{#8087a2}\uf017 ${_prompt_drawn_at}%f %B%F{${char_color}}❯%f%b "
   RPROMPT=''
   zle .reset-prompt
 }
 _transient_prompt_restore() {
+  _prompt_drawn_at=${(%):-%D{%T}}
   PROMPT=$_starship_prompt
   RPROMPT=$_starship_rprompt
 }

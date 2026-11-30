@@ -1,155 +1,134 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# Powerlevel10k "rainbow" look, two lines with a frame:
-#   ╭─  ~/dir   branch ·········· ✔  3s  20:14 ─╮
-#   ╰─❯                                              ─╯
-# Left: os, directory, git. Right: status, duration, jobs, tool versions,
-# infra context, time. Each right segment carries its own  head, so optional
-# segments never leave stray color stubs.
+# Minimal two-line prompt, no backgrounds:
+#    ~/.dotfiles on  main  2  1 via  v22.3.0     1 took  5s  14:40:12
+#   ❯
+# Folder, git, language and the time the last command finished (prompt render time).
 # Macchiato matches kitty, wezterm and tmux. Change the flavour via `palette` (mocha, macchiato, frappe, latte).
 palette = "catppuccin_macchiato"
 add_newline = true
 command_timeout = 500
 
 format = """
-[╭─](fg:overlay0)\
-[](fg:surface1)$os\
-[](fg:surface1 bg:blue)$directory\
-${custom.dir_end}$git_branch$git_status$git_state\
-$fill\
-$status$cmd_duration$jobs$direnv\
+$username$hostname\
+$directory\
+$git_branch$git_state$git_status\
 $nodejs$golang$php$rust$java$lua$python\
-$kubernetes$aws$terraform$docker_context\
-$time\
-[─╮](fg:overlay0)
-[╰─](fg:overlay0)$character"""
-
-right_format = "[─╯](fg:overlay0)"
+$fill\
+$status$cmd_duration\
+$time
+$character"""
 
 [fill]
-symbol = "·"
-style = "fg:surface2"
+symbol = " "
 
-# --- Left side -----------------------------------------------------------------
-[os]
-disabled = false
-style = "fg:text bg:surface1"
-format = "[ $symbol]($style)"
+# --- SSH: user@host, only shown over SSH ------------------------------------------
+[username]
+style_user = "fg:yellow"
+style_root = "bold fg:red"
+format = "[\uF489 $user]($style)"
 
-[os.symbols]
-Macos = "\U000F0035 "
-Arch = "\U000F08C7 "
-Debian = "\U000F08DA "
-Ubuntu = "\U000F0548 "
-Linux = "\U000F033D "
+[hostname]
+ssh_only = true
+ssh_symbol = ""
+style = "fg:yellow"
+format = "[@$hostname]($style) [in](fg:overlay1) "
 
 [directory]
-style = "fg:crust bg:blue"
-repo_root_style = "bold fg:crust bg:blue"
-format = "[ $path$read_only ]($style)"
-repo_root_format = "[ $before_root_path]($style)[$repo_root]($repo_root_style)[$path$read_only ]($style)"
+style = "bold fg:blue"
+repo_root_style = "bold fg:lavender"
+format = "[\uF07C $path]($style)[$read_only]($read_only_style) "
+repo_root_format = "[\uF1D3 $before_root_path]($style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
 truncation_length = 4
 truncate_to_repo = false
 truncation_symbol = "…/"
 read_only = " "
-
-# Closes the directory segment outside git repos; inside one, git_branch does it.
-[custom.dir_end]
-when = "! git rev-parse --is-inside-work-tree >/dev/null 2>&1"
-shell = ["sh"]
-format = "[](fg:blue)"
+read_only_style = "fg:red"
 
 [git_branch]
-symbol = ""
-format = "[](fg:blue bg:green)[ $symbol $branch(:$remote_branch) ](fg:crust bg:green)"
-
-[git_status]
-format = "[($all_status$ahead_behind )](fg:crust bg:green)[](fg:green)"
-ahead = "⇡$count"
-behind = "⇣$count"
-diverged = "⇡$ahead_count⇣$behind_count"
-modified = "!$count"
-staged = "+$count"
-untracked = "?$count"
-deleted = "✘$count"
-stashed = "*$count"
-conflicted = "~$count"
+symbol = " "
+style = "fg:mauve"
+format = "[on](fg:overlay1) [$symbol$branch(:$remote_branch)]($style) "
 
 [git_state]
-format = "[ $state( $progress_current/$progress_total) ](bold fg:red)"
+style = "bold fg:red"
+format = "[\uF071 $state( $progress_current/$progress_total)]($style) "
 
-# --- Right side ------------------------------------------------------------------
-[status]
-disabled = false
-success_symbol = "✔"
-symbol = "✘"
-format = "[](fg:surface1)[ $symbol( $common_meaning)( $signal_name) ]($style)"
-success_style = "fg:green bg:surface1"
-failure_style = "fg:red bg:surface1"
+[git_status]
+style = "fg:peach"
+format = "([$all_status$ahead_behind]($style))"
+ahead = "\uF062$count "
+behind = "\uF063$count "
+diverged = "\uF062$ahead_count\uF063$behind_count "
+modified = "\uF044 $count "
+staged = "\uF00C $count "
+untracked = "\uF128$count "
+deleted = "\uF1F8 $count "
+renamed = "\uF0EC $count "
+stashed = "\uF187 $count "
+conflicted = "\uF0E7 $count "
 
-[cmd_duration]
-min_time = 3_000
-format = "[](fg:yellow)[  $duration ](fg:crust bg:yellow)"
-
-[jobs]
-format = "[](fg:surface1)[ $symbol$number ](fg:teal bg:surface1)"
-
-[direnv]
-disabled = false
-format = "[](fg:surface1)[ $symbol$loaded ](fg:yellow bg:surface1)"
-
+# --- Languages: "via <icon> <version>" ------------------------------------------
 [nodejs]
-symbol = ""
-format = "[](fg:green)[ $symbol( $version) ](fg:crust bg:green)"
+symbol = " "
+style = "fg:green"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
 
 [golang]
-symbol = ""
-format = "[](fg:sapphire)[ $symbol( $version) ](fg:crust bg:sapphire)"
+symbol = " "
+style = "fg:sapphire"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
 
 [php]
-symbol = ""
-format = "[](fg:mauve)[ $symbol( $version) ](fg:crust bg:mauve)"
+symbol = " "
+style = "fg:mauve"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
 
 [rust]
-symbol = ""
-format = "[](fg:peach)[ $symbol( $version) ](fg:crust bg:peach)"
+symbol = " "
+style = "fg:peach"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
 
 [java]
-symbol = ""
-format = "[](fg:red)[ $symbol( $version) ](fg:crust bg:red)"
+symbol = " "
+style = "fg:red"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
 
 [lua]
-symbol = ""
-format = "[](fg:blue)[ $symbol( $version) ](fg:crust bg:blue)"
+symbol = " "
+style = "fg:blue"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
 
 # ~/.venv is always active, so only show Python inside Python projects.
 [python]
 detect_env_vars = []
-symbol = ""
-format = "[](fg:yellow)[ $symbol( $version)( \\($virtualenv\\)) ](fg:crust bg:yellow)"
+symbol = " "
+style = "fg:yellow"
+format = "[via](fg:overlay1) [$symbol($version)( \\($virtualenv\\))]($style) "
 
-# Only show the k8s context in repos that deploy to Kubernetes.
-[kubernetes]
+# --- Right side: exit code, duration, time --------------------------------------
+# Only shown when the last command failed, e.g. " 1" or " 130 INT".
+[status]
 disabled = false
-detect_files = ["Chart.yaml", "kustomization.yaml", "helmfile.yaml", "skaffold.yaml"]
-symbol = "\U000F10FE"
-format = "[](fg:mauve)[ $symbol $context( \\($namespace\\)) ](fg:crust bg:mauve)"
+symbol = "\uF00D "
+not_executable_symbol = "\uF05E "
+not_found_symbol = "\uF002 "
+sigint_symbol = "\uF00D "
+signal_symbol = "\uF0E7 "
+style = "fg:red"
+format = "[$symbol$status( $signal_name)]($style) "
 
-[aws]
-symbol = ""
-format = "[](fg:peach)[ $symbol( $profile)( \\($region\\)) ](fg:crust bg:peach)"
+[cmd_duration]
+min_time = 3_000
+style = "fg:yellow"
+format = "[took](fg:overlay1) [\uF252 $duration]($style) "
 
-[terraform]
-format = "[](fg:lavender)[ $symbol$workspace ](fg:crust bg:lavender)"
-
-[docker_context]
-symbol = ""
-format = "[](fg:sky)[ $symbol( $context) ](fg:crust bg:sky)"
-
+# Rendered when the prompt is drawn, i.e. when the previous command finished.
 [time]
 disabled = false
-time_format = "%R"
-format = "[](fg:subtext1)[ \uF017 $time ](fg:crust bg:subtext1)[](fg:subtext1)"
+time_format = "%T"
+style = "fg:overlay1"
+format = "[\uF017 $time]($style)"
 
 [character]
 success_symbol = "[❯](bold fg:green)"
