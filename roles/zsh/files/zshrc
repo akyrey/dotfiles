@@ -68,6 +68,8 @@ export FZF_DEFAULT_OPTS=" \
 bindkey -s ^f "tmux-sessionizer\n"
 
 # --- Prompt -----------------------------------------------------------------
+# No gap after RPROMPT, so the frame's ─╯ lines up with ─╮ on the line above.
+ZLE_RPROMPT_INDENT=0
 eval "$(starship init zsh)"
 
 # Transient prompt: collapse the previous two-line prompt to a single ❯ once
