@@ -26,6 +26,7 @@ return {
         "intelephense",
         "json-lsp",
         "lua-language-server",
+        "rust-analyzer",
         "tailwindcss-language-server",
         "vtsls",
         "yaml-language-server",

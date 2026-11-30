@@ -171,6 +171,7 @@ vim.lsp.enable({
   "koseven_lsp",
   "laravel_lsp",
   "lua_ls",
+  "rust_analyzer",
   "tailwindcss",
   "vtsls",
   "yamlls",
