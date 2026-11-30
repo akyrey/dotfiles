@@ -79,7 +79,7 @@ _starship_rprompt=$RPROMPT
 _transient_prompt_line_finish() {
   local char_color='#a6da95'
   (( ${STARSHIP_CMD_STATUS:-0} != 0 )) && char_color='#ed8796'
-  PROMPT="%F{#8087a2}\uf017 ${_prompt_drawn_at}%f %B%F{${char_color}}❯%f%b "
+  PROMPT="%F{#8087a2}"$'\uf017'" ${_prompt_drawn_at}%f %B%F{${char_color}}❯%f%b "
   RPROMPT=''
   zle .reset-prompt
 }
