@@ -87,10 +87,6 @@ function php() {
 
 function composer() {
   dkrv \
-    --env COMPOSER_HOME \
-    --env COMPOSER_CACHE_DIR \
     --user $(id -u):$(id -g) \
-    -v "${COMPOSER_HOME:-$HOME/.config/composer}":"$COMPOSER_HOME" \
-    -v "${COMPOSER_CACHE_DIR:-$HOME/.cache/composer}":"$COMPOSER_CACHE_DIR" \
     composer "$@";
 }
