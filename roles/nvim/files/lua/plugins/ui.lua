@@ -99,6 +99,16 @@ return {
             { "filename", path = 1 },
           },
           lualine_x = {
+            -- Spinner while conform is formatting (see core/format.lua).
+            {
+              function()
+                return require("core.format").status()
+              end,
+              cond = function()
+                return package.loaded["core.format"] and require("core.format").is_running()
+              end,
+              color = "DiagnosticInfo",
+            },
             -- Debugger status while a session is running.
             {
               function()

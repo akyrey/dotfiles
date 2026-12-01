@@ -14,7 +14,7 @@ return {
     {
       "<leader>cF",
       function()
-        require("conform").format({ formatters = { "injected" }, timeout_ms = 3000 })
+        require("core.format").format({ formatters = { "injected" }, timeout_ms = 3000 })
       end,
       mode = { "n", "v" },
       desc = "Format injected languages",
@@ -48,7 +48,9 @@ return {
         if not require("core.format").enabled(bufnr) then
           return nil
         end
-        return { lsp_format = "fallback" }
+        -- The second value is conform's completion callback; tracking it
+        -- drives the status line spinner (see core/format.lua).
+        return { lsp_format = "fallback" }, require("core.format").track()
       end,
       default_format_opts = {
         timeout_ms = 20000,
