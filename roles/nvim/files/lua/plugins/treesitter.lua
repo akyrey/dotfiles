@@ -5,6 +5,7 @@ local PARSERS = {
   -- daily languages
   "php",
   "php_only",
+  "phpdoc", -- injected into /** */ comments by php_only's injection query
   "blade",
   "go",
   "gomod",

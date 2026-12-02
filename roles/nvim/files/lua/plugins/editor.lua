@@ -204,8 +204,42 @@ return {
     event = { "BufReadPost", "BufNewFile" },
     opts = function()
       local hi = require("mini.hipatterns")
+
+      --- Returns a highlighter pattern that only applies to PHP buffers.
+      ---@param pattern string
+      ---@return fun(buf_id: integer): string?
+      local function php_only(pattern)
+        return function(buf_id)
+          return vim.bo[buf_id].filetype == "php" and pattern or nil
+        end
+      end
+
+      -- The phpdoc treesitter grammar only knows the standard tags and turns
+      -- vendor-prefixed ones (@phpstan-type, @psalm-return, ...) into ERROR
+      -- nodes, leaving them plain comment text. Cover those here with the same
+      -- groups the grammar uses. Anchored to docblock lines (` * @...`).
+      local DOCBLOCK = "^%s*%*%s*"
+      local docblock_priority = { priority = 200 } -- above treesitter's 100
+
       return {
         highlighters = {
+          phpdoc_vendor_tag = {
+            pattern = php_only(DOCBLOCK .. "()@%a+%-[%w%-]+()"),
+            group = "@attribute.phpdoc",
+            extmark_opts = docblock_priority,
+          },
+          -- Alias name in @phpstan-type Foo ... / @phpstan-import-type Foo from Bar
+          phpdoc_type_alias = {
+            pattern = php_only(DOCBLOCK .. "@%a+%-[%a%-]*type%s+()[%w_]+()"),
+            group = "@type.phpdoc",
+            extmark_opts = docblock_priority,
+          },
+          -- Source class in @phpstan-import-type Foo from Bar
+          phpdoc_import_source = {
+            pattern = php_only(DOCBLOCK .. "@%a+%-import%-type%s+[%w_]+%s+from%s+()[%w_\\]+()"),
+            group = "@type.phpdoc",
+            extmark_opts = docblock_priority,
+          },
           -- 3-digit #rgb shorthand, expanded to #rrggbb for the highlight
           shorthand = {
             pattern = "()#%x%x%x()%f[^%x%w]",
