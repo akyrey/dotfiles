@@ -1,0 +1,249 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# Minimal two-line prompt, no backgrounds:
+#    ~/.dotfiles on  main  2  1 via  v22.3.0     1 took  5s  14:40:12
+#   ❯
+# Folder, git, language and the time the last command finished (prompt render time).
+# Macchiato matches kitty, wezterm and tmux. Change the flavour via `palette` (mocha, macchiato, frappe, latte).
+palette = "catppuccin_macchiato"
+add_newline = true
+command_timeout = 500
+
+format = """
+$username$hostname\
+$directory\
+$git_branch$git_state$git_status\
+$nodejs$golang$php$rust$java$lua$python\
+$fill\
+$status$cmd_duration\
+$time
+$character"""
+
+[fill]
+symbol = " "
+
+# --- SSH: user@host, only shown over SSH ------------------------------------------
+[username]
+style_user = "fg:yellow"
+style_root = "bold fg:red"
+format = "[\uF489 $user]($style)"
+
+[hostname]
+ssh_only = true
+ssh_symbol = ""
+style = "fg:yellow"
+format = "[@$hostname]($style) [in](fg:overlay1) "
+
+[directory]
+style = "bold fg:blue"
+repo_root_style = "bold fg:lavender"
+format = "[\uF07C $path]($style)[$read_only]($read_only_style) "
+repo_root_format = "[\uF1D3 $before_root_path]($style)[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 4
+truncate_to_repo = false
+truncation_symbol = "…/"
+read_only = " "
+read_only_style = "fg:red"
+
+[git_branch]
+symbol = " "
+style = "fg:mauve"
+format = "[on](fg:overlay1) [$symbol$branch(:$remote_branch)]($style) "
+
+[git_state]
+style = "bold fg:red"
+format = "[\uF071 $state( $progress_current/$progress_total)]($style) "
+
+[git_status]
+style = "fg:peach"
+format = "([$all_status$ahead_behind]($style))"
+ahead = "\uF062$count "
+behind = "\uF063$count "
+diverged = "\uF062$ahead_count\uF063$behind_count "
+modified = "\uF044 $count "
+staged = "\uF00C $count "
+untracked = "\uF128$count "
+deleted = "\uF1F8 $count "
+renamed = "\uF0EC $count "
+stashed = "\uF187 $count "
+conflicted = "\uF0E7 $count "
+
+# --- Languages: "via <icon> <version>" ------------------------------------------
+[nodejs]
+symbol = " "
+style = "fg:green"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
+
+[golang]
+symbol = " "
+style = "fg:sapphire"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
+
+[php]
+symbol = " "
+style = "fg:mauve"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
+
+[rust]
+symbol = " "
+style = "fg:peach"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
+
+[java]
+symbol = " "
+style = "fg:red"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
+
+[lua]
+symbol = " "
+style = "fg:blue"
+format = "[via](fg:overlay1) [$symbol($version)]($style) "
+
+# ~/.venv is always active, so only show Python inside Python projects.
+[python]
+detect_env_vars = []
+symbol = " "
+style = "fg:yellow"
+format = "[via](fg:overlay1) [$symbol($version)( \\($virtualenv\\))]($style) "
+
+# --- Right side: exit code, duration, time --------------------------------------
+# Only shown when the last command failed, e.g. " 1" or " 130 INT".
+[status]
+disabled = false
+symbol = "\uF00D "
+not_executable_symbol = "\uF05E "
+not_found_symbol = "\uF002 "
+sigint_symbol = "\uF00D "
+signal_symbol = "\uF0E7 "
+style = "fg:red"
+format = "[$symbol$status( $signal_name)]($style) "
+
+[cmd_duration]
+min_time = 3_000
+style = "fg:yellow"
+format = "[took](fg:overlay1) [\uF252 $duration]($style) "
+
+# Rendered when the prompt is drawn, i.e. when the previous command finished.
+[time]
+disabled = false
+time_format = "%T"
+style = "fg:overlay1"
+format = "[\uF017 $time]($style)"
+
+[character]
+success_symbol = "[❯](bold fg:green)"
+error_symbol = "[❯](bold fg:red)"
+vimcmd_symbol = "[❮](bold fg:green)"
+
+[palettes.catppuccin_mocha]
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"
+
+[palettes.catppuccin_frappe]
+rosewater = "#f2d5cf"
+flamingo = "#eebebe"
+pink = "#f4b8e4"
+mauve = "#ca9ee6"
+red = "#e78284"
+maroon = "#ea999c"
+peach = "#ef9f76"
+yellow = "#e5c890"
+green = "#a6d189"
+teal = "#81c8be"
+sky = "#99d1db"
+sapphire = "#85c1dc"
+blue = "#8caaee"
+lavender = "#babbf1"
+text = "#c6d0f5"
+subtext1 = "#b5bfe2"
+subtext0 = "#a5adce"
+overlay2 = "#949cbb"
+overlay1 = "#838ba7"
+overlay0 = "#737994"
+surface2 = "#626880"
+surface1 = "#51576d"
+surface0 = "#414559"
+base = "#303446"
+mantle = "#292c3c"
+crust = "#232634"
+
+[palettes.catppuccin_latte]
+rosewater = "#dc8a78"
+flamingo = "#dd7878"
+pink = "#ea76cb"
+mauve = "#8839ef"
+red = "#d20f39"
+maroon = "#e64553"
+peach = "#fe640b"
+yellow = "#df8e1d"
+green = "#40a02b"
+teal = "#179299"
+sky = "#04a5e5"
+sapphire = "#209fb5"
+blue = "#1e66f5"
+lavender = "#7287fd"
+text = "#4c4f69"
+subtext1 = "#5c5f77"
+subtext0 = "#6c6f85"
+overlay2 = "#7c7f93"
+overlay1 = "#8c8fa1"
+overlay0 = "#9ca0b0"
+surface2 = "#acb0be"
+surface1 = "#bcc0cc"
+surface0 = "#ccd0da"
+base = "#eff1f5"
+mantle = "#e6e9ef"
+crust = "#dce0e8"
+
+[palettes.catppuccin_macchiato]
+rosewater = "#f4dbd6"
+flamingo = "#f0c6c6"
+pink = "#f5bde6"
+mauve = "#c6a0f6"
+red = "#ed8796"
+maroon = "#ee99a0"
+peach = "#f5a97f"
+yellow = "#eed49f"
+green = "#a6da95"
+teal = "#8bd5ca"
+sky = "#91d7e3"
+sapphire = "#7dc4e4"
+blue = "#8aadf4"
+lavender = "#b7bdf8"
+text = "#cad3f5"
+subtext1 = "#b8c0e0"
+subtext0 = "#a5adcb"
+overlay2 = "#939ab7"
+overlay1 = "#8087a2"
+overlay0 = "#6e738d"
+surface2 = "#5b6078"
+surface1 = "#494d64"
+surface0 = "#363a4f"
+base = "#24273a"
+mantle = "#1e2030"
+crust = "#181926"
+

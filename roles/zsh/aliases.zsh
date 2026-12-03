@@ -4,7 +4,6 @@ alias c="clear"
 alias pg='ps -ef | grep'
 alias pkill!="pkill -9 -f "
 
-alias ohmyzsh="nvim ~/.oh-my-zsh"
 alias reload!='. ~/.zshrc'
 
 alias vim="nvim"
@@ -18,7 +17,7 @@ alias dk="docker"
 alias dki="docker images"
 alias dkr="docker run -it --rm"
 alias dkxxx="docker system prune -f --volumes"
-alias dkrmi="docker rmi $(docker images --filter 'dangling=true' -q --no-trunc)"
+alias dkrmi='docker rmi $(docker images --filter dangling=true -q --no-trunc)'
 alias dkc="docker compose"
 function dkrv() {
   docker run -it --rm \
@@ -26,6 +25,8 @@ function dkrv() {
     -v "$PWD":/ws -w /ws \
     "$@";
 }
+
+alias pj=projector
 
 # Docker login to ECR repo
 alias aws-login="aws ecr get-login-password --region eu-south-1 | docker login --username AWS --password-stdin 422393141836.dkr.ecr.eu-south-1.amazonaws.com"
@@ -86,10 +87,6 @@ function php() {
 
 function composer() {
   dkrv \
-    --env COMPOSER_HOME \
-    --env COMPOSER_CACHE_DIR \
     --user $(id -u):$(id -g) \
-    -v "${COMPOSER_HOME:-$HOME/.config/composer}":"$COMPOSER_HOME" \
-    -v "${COMPOSER_CACHE_DIR:-$HOME/.cache/composer}":"$COMPOSER_CACHE_DIR" \
     composer "$@";
 }
