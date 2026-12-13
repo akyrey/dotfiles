@@ -1,5 +1,32 @@
 - name: Set up local Linux / Mac machine
   hosts: local
+  pre_tasks:
+    - name: Require a machine profile
+      ansible.builtin.assert:
+        that: dotfiles_profile in dotfiles_profiles
+        fail_msg: >-
+          Machine profile is '{{ dotfiles_profile }}'. Set DOTFILES_PROFILE to
+          one of {{ dotfiles_profiles | join(', ') }} on the first run, e.g.
+          `DOTFILES_PROFILE=personal bin/bootstrap.sh`.
+        quiet: true
+      tags:
+        - always
+
+    - name: Remember the machine profile for later runs
+      block:
+        - name: Create the dotfiles config directory
+          ansible.builtin.file:
+            path: "{{ dotfiles_profile_file | dirname }}"
+            state: directory
+            mode: "0755"
+        - name: Save the machine profile
+          ansible.builtin.copy:
+            content: "{{ dotfiles_profile }}\n"
+            dest: "{{ dotfiles_profile_file }}"
+            mode: "0644"
+      tags:
+        - always
+
   # Order matters: each group relies on the tools installed by the ones above.
   roles:
     # 1. Toolchain and package managers (compilers, git, brew / system packages)

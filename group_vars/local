@@ -1,6 +1,15 @@
 dotfiles_user_home: "{{ '~' | expanduser }}"
 dotfiles_home: "{{ dotfiles_user_home }}/.dotfiles"
 
-# Machine profile: personal or work. Set DOTFILES_PROFILE on the personal machine
-# (e.g. `DOTFILES_PROFILE=personal bin/bootstrap.sh ai`); defaults to work.
-dotfiles_profile: "{{ lookup('env', 'DOTFILES_PROFILE') | default('work', true) }}"
+# Machine profile: personal or work. Required: pass DOTFILES_PROFILE on the
+# first run (e.g. `DOTFILES_PROFILE=personal bin/bootstrap.sh`); the playbook
+# saves it to dotfiles_profile_file so later runs pick it up automatically.
+dotfiles_profiles:
+  - personal
+  - work
+dotfiles_profile_file: "{{ dotfiles_user_home }}/.config/dotfiles/profile"
+dotfiles_profile: >-
+  {{
+    lookup('ansible.builtin.env', 'DOTFILES_PROFILE')
+    or (lookup('ansible.builtin.file', dotfiles_profile_file, errors='ignore') or '')
+  }}
