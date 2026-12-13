@@ -16,6 +16,28 @@
     - update
     - mise
 
+# Go tools with cgo dependencies (laravel-lsp's tree-sitter bindings) need a
+# C compiler; without one Go silently disables cgo and the build fails
+- name: Install a C compiler with apt
+  become: true
+  ansible.builtin.apt:
+    name: build-essential
+    state: present
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - install
+    - mise
+
+- name: Install a C compiler with pacman
+  become: true
+  community.general.pacman:
+    name: base-devel
+    state: present
+  when: ansible_facts.os_family == "Archlinux"
+  tags:
+    - install
+    - mise
+
 - name: Remove asdf, replaced by mise
   ansible.builtin.import_tasks: migrate.yml
   tags:
