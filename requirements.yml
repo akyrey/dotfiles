@@ -1,0 +1,8 @@
+---
+# Installed by bin/bootstrap.sh on every run:
+#   ansible-galaxy collection install -r requirements.yml
+collections:
+  - name: community.general
+    version: ">=10.0.0,<12.0.0"
+  - name: kewlfft.aur
+    version: ">=0.11.0"

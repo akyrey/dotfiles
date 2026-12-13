@@ -1,61 +1,71 @@
 - name: Set up local Linux / Mac machine
   hosts: local
+  # Order matters: each group relies on the tools installed by the ones above.
   roles:
-    - role: ai
+    # 1. Toolchain and package managers (compilers, git, brew / system packages)
+    - role: xcode-clt
       tags:
-        - ai
-    - role: asdf
+        - xcode-clt
+    - role: homebrew
       tags:
-        - asdf
-    - role: aws
-      tags:
-        - aws
+        - homebrew
     - role: core-setup
       tags:
         - core-setup
         - apt
+
+    # 2. Identity: git config and SSH keys, before anything clones over SSH
     - role: git
       tags:
         - git
-    - role: hammerspoon
-      tags:
-        - hammerspoon
-    - role: homebrew
-      tags:
-        - homebrew
-    - role: kitty
-      tags:
-        - kitty
-    - role: ideavim
-      tags:
-        - ideavim
-    - role: k8s
-      tags:
-        - k8s
-    - role: kde
-      tags:
-        - kde
-    - role: nvim
-      tags:
-        - nvim
-    - role: scripts
-      tags:
-        - scripts
     - role: ssh
       tags:
         - ssh
-    - role: tmux
-      tags:
-        - tmux
-    - role: wakatime
-      tags:
-        - wakatime
-    - role: wezterm
-      tags:
-        - wezterm
-    - role: xcode-clt
-      tags:
-        - xcode-clt
+
+    # 3. Shell and editor environment
     - role: zsh
       tags:
         - zsh
+    - role: tmux
+      tags:
+        - tmux
+    - role: scripts
+      tags:
+        - scripts
+    - role: asdf
+      tags:
+        - asdf
+    - role: nvim
+      tags:
+        - nvim
+    - role: ideavim
+      tags:
+        - ideavim
+
+    # 4. Terminals and desktop
+    - role: kitty
+      tags:
+        - kitty
+    - role: wezterm
+      tags:
+        - wezterm
+    - role: hammerspoon
+      tags:
+        - hammerspoon
+    - role: kde
+      tags:
+        - kde
+
+    # 5. Cloud CLIs, credentials and integrations
+    - role: aws
+      tags:
+        - aws
+    - role: k8s
+      tags:
+        - k8s
+    - role: wakatime
+      tags:
+        - wakatime
+    - role: ai
+      tags:
+        - ai
