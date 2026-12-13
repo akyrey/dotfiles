@@ -14,3 +14,8 @@ dotfiles_profile: >-
     lookup('ansible.builtin.env', 'DOTFILES_PROFILE')
     or (lookup('ansible.builtin.file', dotfiles_profile_file, errors='ignore') or '')
   }}
+
+# True only under `--tags update` (bin/update.sh). Upgrade tasks need this as
+# well as `tags: [never, update]`: a role's tags are inherited by its tasks,
+# so `bootstrap.sh zsh` would otherwise also run the zsh role's upgrades.
+dotfiles_upgrading: "{{ 'update' in ansible_run_tags }}"

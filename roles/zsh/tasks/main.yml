@@ -149,6 +149,7 @@
     argv: [zsh, -c, 'source "$1" && antidote update', _, "{{ dotfiles_user_home }}/.antidote/antidote.zsh"]
   register: zsh_antidote_update
   changed_when: "'updating' in zsh_antidote_update.stdout | lower"
+  when: dotfiles_upgrading
   tags:
     - never
     - update
