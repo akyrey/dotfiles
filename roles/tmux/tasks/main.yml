@@ -1,23 +1,27 @@
-- include_tasks: roles/tmux/tasks/arch-linux.yml
+---
+- name: Include arch-linux tasks
+  ansible.builtin.include_tasks: arch-linux.yml
   when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - tmux
 
-- include_tasks: roles/tmux/tasks/debian.yml
+- name: Include debian tasks
+  ansible.builtin.include_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - tmux
 
-- include_tasks: roles/tmux/tasks/macos.yml
+- name: Include macos tasks
+  ansible.builtin.include_tasks: macos.yml
   when: ansible_facts.os_family == "Darwin"
   tags:
     - install
     - tmux
 
 - name: Install TPM
-  git:
+  ansible.builtin.git:
     repo: https://github.com/tmux-plugins/tpm
     dest: ~/.tmux/plugins/tpm
   tags:
@@ -25,11 +29,11 @@
     - tmux
 
 - name: Symlink .tmux.conf
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/tmux/files/tmux.conf"
-    dest: "{{dotfiles_user_home}}/.tmux.conf"
+    dest: "{{ dotfiles_user_home }}/.tmux.conf"
     state: link
-    force: yes
+    force: true
   tags:
     - install
     - tmux

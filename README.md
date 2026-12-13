@@ -60,3 +60,11 @@ The `/etc/hosts` file is missing current hostname. Retrieve it using `hostname` 
 ```
 127.0.0.1   localhost <hostname>
 ```
+
+## Linting
+
+CI runs [ansible-lint](https://docs.ansible.com/projects/lint/) (configured in
+`.ansible-lint`) and `shellcheck bin/*.sh` on every pull request. Locally:
+
+> `$ uvx --from ansible-lint ansible-lint`
+> `$ shellcheck bin/*.sh`

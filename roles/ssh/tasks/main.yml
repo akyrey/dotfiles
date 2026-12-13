@@ -1,9 +1,10 @@
+---
 # Private keys are not managed here: they live in Bitwarden and are served by
 # its SSH agent (SSH_AUTH_SOCK, see roles/zsh/env.zsh). Only the public keys
 # are deployed, so `IdentityFile ~/.ssh/<key>` in the ssh config can pick the
 # matching key from the agent.
 - name: Ensure .ssh directory exists
-  file:
+  ansible.builtin.file:
     dest: "{{ dotfiles_user_home }}/.ssh"
     mode: "0700"
     state: directory
@@ -13,7 +14,7 @@
     - ssh
 
 - name: Install ssh public keys
-  copy:
+  ansible.builtin.copy:
     src: "{{ item }}"
     dest: "{{ dotfiles_user_home }}/.ssh/{{ item | basename }}"
     mode: "0644"
@@ -25,7 +26,7 @@
     - ssh
 
 - name: Install ssh config
-  copy:
+  ansible.builtin.copy:
     src: "{{ dotfiles_home }}/roles/ssh/files/config"
     dest: "{{ dotfiles_user_home }}/.ssh/config"
     mode: "0600"

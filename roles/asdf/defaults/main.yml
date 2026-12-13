@@ -1,3 +1,4 @@
+---
 # asdf release installed on Linux (macOS uses the Homebrew formula).
 asdf_version: "0.20.2"
 asdf_linux_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"

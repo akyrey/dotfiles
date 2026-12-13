@@ -1,10 +1,26 @@
-- name: Download AWS cli
-  shell: curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip"
+---
+- name: Install the AWS CLI
+  block:
+    - name: Create a temporary AWS CLI download directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: aws_tmp
+      check_mode: false
 
-- name: Extract AWS cli
-  shell: unzip awscliv2.zip
+    - name: Download and extract the AWS CLI
+      ansible.builtin.unarchive:
+        src: "{{ aws_cli_linux_zip_url }}"
+        dest: "{{ aws_tmp.path }}"
+        remote_src: true
 
-- name: Install AWS cli
-  become: true
-  shell: ./aws/install
-
+    - name: Run the AWS CLI installer
+      become: true
+      ansible.builtin.command:
+        argv: ["{{ aws_tmp.path }}/aws/install"]
+        creates: "{{ aws_cli_bin }}"
+  always:
+    - name: Remove the temporary AWS CLI download directory
+      ansible.builtin.file:
+        path: "{{ aws_tmp.path }}"
+        state: absent
+      when: aws_tmp.path is defined

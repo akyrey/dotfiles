@@ -10,7 +10,7 @@
 # =============================================================================
 
 - name: Validate machine profile
-  assert:
+  ansible.builtin.assert:
     that: dotfiles_profile in ai_ecc_profile_skills
     fail_msg: >-
       Unknown machine profile '{{ dotfiles_profile }}'; expected one of
@@ -22,10 +22,10 @@
     - ai
 
 - name: Clone AI skill repositories
-  git:
+  ansible.builtin.git:
     repo: "{{ item.repo }}"
     dest: "{{ item.dest }}"
-    force: yes
+    force: true
   loop: "{{ ai_skill_repos }}"
   loop_control:
     label: "{{ item.repo }}"
@@ -44,9 +44,10 @@
     # Create required directories
     # -------------------------------------------------------------------------
     - name: Create ~/.claude subdirectories
-      file:
+      ansible.builtin.file:
         path: "{{ dotfiles_user_home }}/.claude/{{ item }}"
         state: directory
+        mode: "0755"
       loop:
         - commands
         - agents
@@ -58,9 +59,10 @@
         - ai
 
     - name: Create ~/.agents subdirectories
-      file:
+      ansible.builtin.file:
         path: "{{ dotfiles_user_home }}/.agents/{{ item }}"
         state: directory
+        mode: "0755"
       loop:
         - skills
       tags:
@@ -73,11 +75,11 @@
     # coexist
     # -------------------------------------------------------------------------
     - name: Symlink ecc command files into ~/.claude/commands
-      file:
+      ansible.builtin.file:
         src: "{{ ai_ecc_dir }}/commands/{{ item }}.md"
         dest: "{{ dotfiles_user_home }}/.claude/commands/{{ item }}.md"
         state: link
-        force: yes
+        force: true
       loop: "{{ ai_ecc_commands }}"
       tags:
         - install
@@ -85,11 +87,11 @@
         - ai
 
     - name: Symlink ecc agent files into ~/.claude/agents
-      file:
+      ansible.builtin.file:
         src: "{{ ai_ecc_dir }}/agents/{{ item }}.md"
         dest: "{{ dotfiles_user_home }}/.claude/agents/{{ item }}.md"
         state: link
-        force: yes
+        force: true
       loop: "{{ ai_ecc_agents }}"
       tags:
         - install
@@ -102,11 +104,11 @@
     # ../common/).
     # -------------------------------------------------------------------------
     - name: Symlink ecc rules subdirectories into ~/.claude/rules
-      file:
+      ansible.builtin.file:
         src: "{{ ai_ecc_dir }}/rules/{{ item }}"
         dest: "{{ dotfiles_user_home }}/.claude/rules/{{ item }}"
         state: link
-        force: yes
+        force: true
       loop: "{{ ai_ecc_rules }}"
       tags:
         - install
@@ -118,11 +120,11 @@
     # coexist in ~/.claude/skills/ and ~/.agents/skills/
     # -------------------------------------------------------------------------
     - name: Symlink curated skills into skill directories
-      file:
+      ansible.builtin.file:
         src: "{{ item.1.0.dest }}/{{ item.1.0.skills_dir }}/{{ item.1.1 }}"
         dest: "{{ item.0 }}/{{ item.1.1 | basename }}"
         state: link
-        force: yes
+        force: true
       loop: "{{ ai_skill_link_dirs | product(ai_skill_repos | subelements('skills')) | list }}"
       loop_control:
         label: "{{ item.0 }}/{{ item.1.1 | basename }}"
@@ -136,7 +138,7 @@
     # dropping an entry from defaults/main.yml uninstalls it
     # -------------------------------------------------------------------------
     - name: Remove unlisted symlinks into AI skill repositories
-      shell: |
+      ansible.builtin.shell: |
         while IFS= read -r link; do
           target=$(readlink "$link")
           managed=false
@@ -185,9 +187,10 @@
     # Create required directories
     # -------------------------------------------------------------------------
     - name: Create ~/.opencode subdirectories
-      file:
+      ansible.builtin.file:
         path: "{{ dotfiles_user_home }}/.opencode/{{ item }}"
         state: directory
+        mode: "0755"
       loop:
         - commands
         - prompts/agents
@@ -202,23 +205,23 @@
     # Commands: symlink individual .md files so custom commands can coexist
     # -------------------------------------------------------------------------
     - name: Find all command files in ecc/.opencode/commands
-      find:
+      ansible.builtin.find:
         paths: "{{ ai_ecc_dir }}/.opencode/commands"
         patterns: "*.md"
         file_type: file
-      register: ecc_opencode_commands
+      register: ai_ecc_opencode_commands
       tags:
         - install
         - update
         - ai
 
     - name: Symlink ecc opencode command files into ~/.opencode/commands
-      file:
+      ansible.builtin.file:
         src: "{{ item.path }}"
         dest: "{{ dotfiles_user_home }}/.opencode/commands/{{ item.path | basename }}"
         state: link
-        force: yes
-      loop: "{{ ecc_opencode_commands.files }}"
+        force: true
+      loop: "{{ ai_ecc_opencode_commands.files }}"
       tags:
         - install
         - update
@@ -228,23 +231,23 @@
     # Agents: symlink individual .txt agent prompts so custom agents can coexist
     # -------------------------------------------------------------------------
     - name: Find all agent prompt files in ecc/.opencode/prompts/agents
-      find:
+      ansible.builtin.find:
         paths: "{{ ai_ecc_dir }}/.opencode/prompts/agents"
         patterns: "*.txt"
         file_type: file
-      register: ecc_opencode_agents
+      register: ai_ecc_opencode_agents
       tags:
         - install
         - update
         - ai
 
     - name: Symlink ecc opencode agent files into ~/.opencode/prompts/agents
-      file:
+      ansible.builtin.file:
         src: "{{ item.path }}"
         dest: "{{ dotfiles_user_home }}/.opencode/prompts/agents/{{ item.path | basename }}"
         state: link
-        force: yes
-      loop: "{{ ecc_opencode_agents.files }}"
+        force: true
+      loop: "{{ ai_ecc_opencode_agents.files }}"
       tags:
         - install
         - update
@@ -254,11 +257,11 @@
     # Instructions: symlink the main instructions file
     # -------------------------------------------------------------------------
     - name: Symlink ecc opencode instructions into ~/.opencode/instructions
-      file:
+      ansible.builtin.file:
         src: "{{ ai_ecc_dir }}/.opencode/instructions/INSTRUCTIONS.md"
         dest: "{{ dotfiles_user_home }}/.opencode/instructions/INSTRUCTIONS.md"
         state: link
-        force: yes
+        force: true
       tags:
         - install
         - update
@@ -269,11 +272,11 @@
     # coexist alongside obsidian-skills skills in ~/.opencode/skills/
     # -------------------------------------------------------------------------
     - name: Symlink obsidian-skills directly into ~/.opencode/skills
-      file:
+      ansible.builtin.file:
         src: "{{ dotfiles_user_home }}/.obsidian-skills"
         dest: "{{ dotfiles_user_home }}/.opencode/skills/obsidian-skills"
         state: link
-        force: yes
+        force: true
       tags:
         - install
         - update
@@ -282,23 +285,23 @@
 - name: Install my personal skills
   block:
     - name: Find all skill subdirectories in files/skills
-      find:
+      ansible.builtin.find:
         paths: "{{ dotfiles_home }}/roles/ai/files/skills"
         file_type: directory
-        recurse: no
-      register: personal_skills
+        recurse: false
+      register: ai_personal_skills
       tags:
         - install
         - update
         - ai
 
     - name: Symlink personal skills subdirectories into ~/.claude/skills
-      file:
+      ansible.builtin.file:
         src: "{{ item.path }}"
         dest: "{{ dotfiles_user_home }}/.claude/skills/{{ item.path | basename }}"
         state: link
-        force: yes
-      loop: "{{ personal_skills.files }}"
+        force: true
+      loop: "{{ ai_personal_skills.files }}"
       tags:
         - install
         - update

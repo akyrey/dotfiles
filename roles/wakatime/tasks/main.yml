@@ -1,9 +1,9 @@
+---
 - name: Decrypt and copy ~/.wakatime.cfg
-  copy:
+  ansible.builtin.copy:
     src: "{{ dotfiles_home }}/roles/wakatime/files/wakatime.cfg"
     dest: "{{ dotfiles_user_home }}/.wakatime.cfg"
     mode: "0600"
   tags:
     - install
     - wakatime
-

@@ -1,3 +1,4 @@
+---
 - name: Remove Hammerspoon 1
   community.general.homebrew_cask:
     name: hammerspoon

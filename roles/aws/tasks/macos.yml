@@ -1,7 +1,26 @@
-- name: Download AWS cli
-  shell: curl "https://awscli.amazonaws.com/AWSCLIV2.pkg" -o "AWSCLIV2.pkg"
+---
+- name: Install the AWS CLI
+  block:
+    - name: Create a temporary AWS CLI download directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: aws_tmp
+      check_mode: false
 
-- name: Install AWS cli
-  become: true
-  shell: installer -pkg AWSCLIV2.pkg -target /
+    - name: Download the AWS CLI installer
+      ansible.builtin.get_url:
+        url: "{{ aws_cli_macos_pkg_url }}"
+        dest: "{{ aws_tmp.path }}/AWSCLIV2.pkg"
+        mode: "0644"
 
+    - name: Run the AWS CLI installer
+      become: true
+      ansible.builtin.command:
+        argv: [installer, -pkg, "{{ aws_tmp.path }}/AWSCLIV2.pkg", -target, /]
+        creates: "{{ aws_cli_bin }}"
+  always:
+    - name: Remove the temporary AWS CLI download directory
+      ansible.builtin.file:
+        path: "{{ aws_tmp.path }}"
+        state: absent
+      when: aws_tmp.path is defined

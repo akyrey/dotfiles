@@ -1,3 +1,4 @@
+---
 - name: Install required packages to build nvim on MacOS
   community.general.homebrew:
     name:
@@ -11,4 +12,4 @@
       - ripgrep
       - zig
     state: present
-    update_homebrew: yes
+    update_homebrew: true

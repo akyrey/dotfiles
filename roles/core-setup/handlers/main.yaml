@@ -1,6 +1,0 @@
-- name: restart_docker
-  when: ansible_facts.os_family == "Archlinux"
-  become: true
-  ansible.builtin.service:
-    name: docker
-    state: restarted

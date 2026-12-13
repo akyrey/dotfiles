@@ -1,0 +1,57 @@
+---
+# Install or update one tool from its latest GitHub release.
+# Expects core_github_binary: an item of core_github_binaries.
+- name: Find the latest GitHub release of {{ core_github_binary.name }}
+  ansible.builtin.uri:
+    url: "https://api.github.com/repos/{{ core_github_binary.repo }}/releases/latest"
+    return_content: true
+  register: core_github_release
+  check_mode: false
+
+- name: Check the installed version of {{ core_github_binary.name }}
+  ansible.builtin.command:
+    argv: ["{{ core_github_binary_dir }}/{{ core_github_binary.name }}", --version]
+  register: core_github_installed
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Install {{ core_github_binary.name }}
+  vars:
+    core_github_version: "{{ core_github_release.json.tag_name | regex_replace('^v', '') }}"
+    core_github_asset: >-
+      {{ core_github_binary.asset
+         | replace('VERSION', core_github_version)
+         | replace('ARCH', core_github_arch) }}
+  when: core_github_version not in core_github_installed.stdout | default('')
+  block:
+    - name: Create a temporary download directory for {{ core_github_binary.name }}
+      ansible.builtin.tempfile:
+        state: directory
+      register: core_github_tmp
+      check_mode: false
+
+    - name: Download and extract {{ core_github_binary.name }}
+      ansible.builtin.unarchive:
+        src: "https://github.com/{{ core_github_binary.repo }}/releases/download/v{{ core_github_version }}/{{ core_github_asset }}"
+        dest: "{{ core_github_tmp.path }}"
+        remote_src: true
+
+    - name: Create {{ core_github_binary_dir }}
+      ansible.builtin.file:
+        path: "{{ core_github_binary_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Install the binary of {{ core_github_binary.name }}
+      ansible.builtin.copy:
+        src: "{{ core_github_tmp.path }}/{{ core_github_binary.name }}"
+        dest: "{{ core_github_binary_dir }}/{{ core_github_binary.name }}"
+        remote_src: true
+        mode: "0755"
+  always:
+    - name: Remove the temporary download directory for {{ core_github_binary.name }}
+      ansible.builtin.file:
+        path: "{{ core_github_tmp.path }}"
+        state: absent
+      when: core_github_tmp.path is defined

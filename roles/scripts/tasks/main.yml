@@ -1,13 +1,15 @@
+---
 - name: Creates directory ~/.local/bin
-  file:
+  ansible.builtin.file:
     path: "{{ dotfiles_user_home }}/.local/bin"
     state: directory
+    mode: "0755"
   tags:
     - install
     - scripts
 
 - name: Create symlink to ~/.local/bin/tmux-sessionizer
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/scripts/files/tmux-sessionizer"
     dest: "{{ dotfiles_user_home }}/.local/bin/tmux-sessionizer"
     state: link
@@ -16,7 +18,7 @@
     - scripts
 
 - name: Create symlink to ~/.local/bin/run-or-raise
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/scripts/files/run-or-raise"
     dest: "{{ dotfiles_user_home }}/.local/bin/run-or-raise"
     state: link
@@ -25,7 +27,7 @@
     - scripts
 
 - name: Create symlink to ~/.local/bin/ssh-ask-pass.sh
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/scripts/files/ssh-ask-pass.sh"
     dest: "{{ dotfiles_user_home }}/.local/bin/ssh-ask-pass.sh"
     state: link
@@ -34,7 +36,7 @@
     - scripts
 
 - name: Create symlink to ~/.local/bin/better-branch.sh
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/scripts/files/better-branch.sh"
     dest: "{{ dotfiles_user_home }}/.local/bin/better-branch.sh"
     state: link
@@ -43,7 +45,7 @@
     - scripts
 
 - name: Create symlink to ~/.local/bin/open-webui.sh
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/scripts/files/open-webui.sh"
     dest: "{{ dotfiles_user_home }}/.local/bin/open-webui.sh"
     state: link

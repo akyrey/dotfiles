@@ -1,3 +1,4 @@
+---
 # Hammerspoon 2 (JavaScript rewrite of Hammerspoon). There is no Homebrew cask
 # yet, so the role installs this release from GitHub on first run; after that
 # the app keeps itself up to date (Sparkle), so the pin only matters once.

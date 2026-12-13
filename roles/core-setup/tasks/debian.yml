@@ -1,44 +1,69 @@
-- name: Add additional apt gpg keys and sources
-  when: ansible_facts.os_family == "Debian"
+---
+# Debian family (Debian, Ubuntu, Pop!_OS). Third-party apt repositories are
+# written as deb822 sources with their signing key fetched by Ansible.
+- name: Add third-party apt repositories
   become: true
-  block:
-    - name: Docker apt key and repository
-      shell: >
-        curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc | \
-        echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
-        sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
-
-    - name: NVIDIA Container Toolkit apt key and repository
-      shell: >
-        curl -sS https://nvidia.github.io/libnvidia-container/gpgkey | sudo gpg --dearmor --yes -o /usr/share/keyrings/nvidia-container-toolkit-keyring.gpg | \
-        echo "deb [signed-by=/usr/share/keyrings/nvidia-container-toolkit-keyring.gpg] https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH)"
-
-    - name: Spotify apt key and repository
-      shell: >
-        curl -sS https://download.spotify.com/debian/pubkey_6224F9941A8AA6D1.gpg | sudo gpg --dearmor --yes -o /etc/apt/trusted.gpg.d/spotify.gpg | \
-        echo "deb http://repository.spotify.com stable non-free" | sudo tee /etc/apt/sources.list.d/spotify.list
-
-    - name: VSCode apt key and repository
-      shell: >
-        curl -sS https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor --yes -o /etc/apt/keyrings/packages.microsoft.gpg | \
-        echo "deb [arch=amd64,arm64,armhf signed-by=/etc/apt/keyrings/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main" |sudo tee /etc/apt/sources.list.d/vscode.list > /dev/null
-
-    - name: Kubectl apt key and repository
-      shell: >
-        curl -fsSL https://pkgs.k8s.io/core:/stable:/v1.31/deb/Release.key | sudo gpg --dearmor --yes -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg | \
-        echo 'deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] https://pkgs.k8s.io/core:/stable:/v1.31/deb/ /' | sudo tee /etc/apt/sources.list.d/kubernetes.list
-
-    - name: Lens apt key and repository
-      shell: >
-        curl -fsSL https://downloads.k8slens.dev/keys/gpg | gpg --dearmor | sudo tee /usr/share/keyrings/lens-archive-keyring.gpg > /dev/null & \
-        echo "deb [arch=amd64 signed-by=/usr/share/keyrings/lens-archive-keyring.gpg] https://downloads.k8slens.dev/apt/debian stable main" | sudo tee /etc/apt/sources.list.d/lens.list > /dev/null
   tags:
     - install
     - core
     - apt
+  block:
+    - name: Install deb822 repository support
+      ansible.builtin.apt:
+        name: python3-debian
+        state: present
+        update_cache: true
+
+    - name: Add the Docker apt repository
+      ansible.builtin.deb822_repository:
+        name: docker
+        uris: https://download.docker.com/linux/ubuntu
+        suites: "{{ ansible_facts.distribution_release }}"
+        components: stable
+        signed_by: https://download.docker.com/linux/ubuntu/gpg
+
+    - name: Add the NVIDIA Container Toolkit apt repository
+      ansible.builtin.deb822_repository:
+        name: nvidia-container-toolkit
+        uris: https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH)
+        suites: /
+        signed_by: https://nvidia.github.io/libnvidia-container/gpgkey
+
+    - name: Add the Spotify apt repository
+      ansible.builtin.deb822_repository:
+        name: spotify
+        uris: https://repository.spotify.com
+        suites: stable
+        components: non-free
+        # Spotify rotates this key yearly: see https://www.spotify.com/download/linux/
+        signed_by: https://download.spotify.com/debian/pubkey_5384CE82BA52C83A.asc
+
+    - name: Add the VS Code apt repository
+      ansible.builtin.deb822_repository:
+        name: vscode
+        uris: https://packages.microsoft.com/repos/code
+        suites: stable
+        components: main
+        architectures: [amd64, arm64, armhf]
+        signed_by: https://packages.microsoft.com/keys/microsoft.asc
+
+    - name: Add the Kubernetes apt repository
+      ansible.builtin.deb822_repository:
+        name: kubernetes
+        uris: "https://pkgs.k8s.io/core:/stable:/{{ core_kubernetes_apt_version }}/deb/"
+        suites: /
+        signed_by: "https://pkgs.k8s.io/core:/stable:/{{ core_kubernetes_apt_version }}/deb/Release.key"
+
+    - name: Add the Lens apt repository
+      ansible.builtin.deb822_repository:
+        name: lens
+        uris: https://downloads.k8slens.dev/apt/debian
+        suites: stable
+        components: main
+        architectures: amd64
+        signed_by: https://downloads.k8slens.dev/keys/gpg
 
 - name: Install system packages
-  when: ansible_facts.os_family == "Debian"
   become: true
   ansible.builtin.apt:
     name:
@@ -56,6 +81,8 @@
       - gnupg2
       - kubectl
       - lens
+      # Needed by Node.js builds installed with asdf
+      - libatomic1
       - libnss3-tools
       - libsecret-1-0
       - libsecret-1-dev
@@ -68,90 +95,68 @@
       - xclip
       - wmctrl
     state: present
-    update_cache: yes
+    update_cache: true
   tags:
     - install
     - core
     - apt
 
-- name: Add Flathub repository
+- name: Set up Flatpak apps (Pop!_OS)
   when: ansible_facts.distribution == "Pop!_OS"
-  become: true
-  ansible.builtin.shell: flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
   tags:
     - install
     - core
-
-- name: Install common apps through Flatpak
-  when: ansible_facts.distribution == "Pop!_OS"
-  community.general.flatpak:
-    name:
-      - com.bitwarden.desktop
-      - com.discordapp.Discord
-      - com.getpostman.Postman
-      - com.slack.Slack
-      - io.dbeaver.DBeaverCommunity
-      - org.gimp.GIMP
-      - org.signal.Signal
-      - md.obsidian.Obsidian
-  tags:
-    - install
-    - core
-
-- name: Install Lazygit
-  when: ansible_facts.os_family == "Debian"
-  become: true
   block:
-    - name: Check if it's already installed
-      stat:
-        path: "/usr/local/bin/lazygit"
-      register: lazygit_installed
-    - name: Remove previous version
-      when: lazygit_installed.stat.exists
-      file:
-        path: "/usr/local/bin/lazygit"
-        state: absent
-    - name: Install latest release version
-      shell: >
-        LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*') && \
-        curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz" && \
-        tar xf lazygit.tar.gz lazygit && \
-        sudo install lazygit /usr/local/bin && \
-        rm -r lazygit
+    - name: Add the Flathub repository
+      become: true
+      community.general.flatpak_remote:
+        name: flathub
+        flatpakrepo_url: https://dl.flathub.org/repo/flathub.flatpakrepo
+        state: present
+
+    - name: Install common apps through Flatpak
+      community.general.flatpak:
+        name:
+          - com.bitwarden.desktop
+          - com.discordapp.Discord
+          - com.getpostman.Postman
+          - com.slack.Slack
+          - io.dbeaver.DBeaverCommunity
+          - org.gimp.GIMP
+          - org.signal.Signal
+          - md.obsidian.Obsidian
+
+- name: Install tools from their latest GitHub release
+  ansible.builtin.include_tasks: github_binary.yml
+  loop: "{{ core_github_binaries }}"
+  loop_control:
+    loop_var: core_github_binary
+    label: "{{ core_github_binary.name }}"
+  tags:
+    - install
+    - update
+    - core
+    - lazygit
+    - lazydocker
+
+# The old role installed lazygit system-wide; it now lives in ~/.local/bin
+- name: Remove the old system-wide lazygit
+  become: true
+  ansible.builtin.file:
+    path: /usr/local/bin/lazygit
+    state: absent
   tags:
     - install
     - update
     - core
     - lazygit
 
-- name: Install Lazydocker
-  when: ansible_facts.os_family == "Debian"
-  block:
-    - name: Check if it's already installed
-      stat:
-        path: "{{ dotfiles_user_home }}/.local/bin/lazydocker"
-      register: lazydocker_installed
-    - name: Remove previous version
-      when: lazydocker_installed.stat.exists
-      file:
-        path: "{{ dotfiles_user_home }}/.local/bin/lazydocker"
-        state: absent
-    - name: Install latest release version
-      shell: >
-        curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash
-  tags:
-    - install
-    - update
-    - core
-    - lazydocker
-
 - name: Update all packages to their latest version
-  when: ansible_facts.os_family == "Debian"
   become: true
   ansible.builtin.apt:
     name: "*"
-    state: latest
-    update_cache: yes
+    state: latest # noqa: package-latest - this task exists to upgrade everything
+    update_cache: true
   tags:
     - update
     - core
@@ -161,17 +166,21 @@
   when: ansible_facts.distribution == "Pop!_OS"
   become: true
   ansible.builtin.command: flatpak update --noninteractive
-  register: flatpak_update_output
-  changed_when: "'app/' in flatpak_update_output.stdout"
+  register: core_flatpak_update
+  changed_when: "'app/' in core_flatpak_update.stdout"
   tags:
     - update
     - core
 
 - name: Install Google Chrome
-  when: ansible_facts.os_family == "Debian"
+  when: ansible_facts.architecture == "x86_64"
+  become: true
+  tags:
+    - install
+    - update
+    - core
   block:
-    - name: Install dependencies
-      become: true
+    - name: Install Google Chrome dependencies
       ansible.builtin.apt:
         name:
           - libappindicator3-1
@@ -179,30 +188,17 @@
           - libindicator3-7
           - libu2f-udev
         state: present
-        update_cache: yes
-    - name: Install using apt
-      become: true
+        update_cache: true
+
+    - name: Install Google Chrome
       ansible.builtin.apt:
         deb: https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
-  tags:
-    - install
-    - update
-    - core
 
-- name: Install Layan cursor
-  when: ansible_facts.os_family == "Debian"
-  block:
-  - name: Clone repo
-    git:
-      repo: https://github.com/vinceliuice/Layan-cursors.git
-      dest: "{{ dotfiles_user_home }}/.layan-cursor"
-    register: layan_cursor_repo_clone
-  - name: Run install script
-    when: layan_cursor_repo_clone.changed
-    become: true
-    ansible.builtin.shell: ./install.sh
-    args:
-      chdir: "{{ dotfiles_user_home }}/.layan-cursor"
+- name: Clone the Layan cursor theme
+  ansible.builtin.git:
+    repo: https://github.com/vinceliuice/Layan-cursors.git
+    dest: "{{ dotfiles_user_home }}/.layan-cursor"
+  notify: Install Layan cursor
   tags:
     - install
     - update

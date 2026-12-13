@@ -1,3 +1,4 @@
+---
 - name: Install system packages
   when: ansible_facts.os_family == "Archlinux"
   become: true
@@ -7,11 +8,15 @@
       - dbeaver
       - discord
       - docker
+      - docker-buildx
+      - docker-compose
       - firefox
       - fzf
       - gimp
       - git
       - keychain
+      - lazydocker
+      - lazygit
       - linux-headers
       - noto-fonts
       - noto-fonts-emoji
@@ -26,33 +31,13 @@
     - install
     - core
 
-- name: Complete docker installation
+# The docker service, docker group and daemon.json are handled in main.yml
+- name: Enable the containerd service
   when: ansible_facts.os_family == "Archlinux"
-  block:
-    - name: Add current user to docker group
-      become: true
-      user:
-        name: akyrey
-        groups: docker
-        append: yes
-    - name: Activate group changes
-      ansible.builtin.command: newgrp docker
-    - name: Enable docker service
-      become: true
-      ansible.builtin.systemd_service:
-        name: docker.service
-        enabled: true
-    - name: Enable containerd service
-      become: true
-      ansible.builtin.systemd_service:
-        name: containerd.service
-        enabled: true
-    - name: Symlink daemon.json
-      become: true
-      file:
-        src: "{{ dotfiles_home }}/roles/core-setup/files/daemon.json"
-        dest: "/etc/docker/daemon.json"
-        state: link
+  become: true
+  ansible.builtin.systemd_service:
+    name: containerd.service
+    enabled: true
   tags:
     - install
     - core
@@ -72,12 +57,8 @@
   kewlfft.aur.aur:
     name:
       - bitwarden
-      - docker-buildx
-      - docker-compose
       - google-chrome
       - layan-cursor-theme-git
-      - lazidocker
-      - lazigit
       - microsoft-edge-stable-bin
       - nvidia-container-toolkit
       - obsidian
@@ -99,15 +80,18 @@
 - name: Update all AUR packages to their latest version
   when: ansible_facts.os_family == "Archlinux"
   kewlfft.aur.aur:
-    aur_only: yes
-    update_cache: yes
-    upgrade: yes
+    aur_only: true
+    update_cache: true
+    upgrade: true
   tags:
     - update
     - core
 
 - name: Install System76 dependencies
   when: ansible_facts.system_vendor == "System76" and ansible_facts.os_family == "Archlinux"
+  tags:
+    - install
+    - core
   block:
     - name: Install System76 drivers
       kewlfft.aur.aur:
@@ -127,10 +111,7 @@
         enabled: true
     - name: Add user to 'adm' group
       become: true
-      user:
-        name: akyrey
+      ansible.builtin.user:
+        name: "{{ ansible_facts.user_id }}"
         groups: adm
-        append: yes
-  tags:
-    - install
-    - core
+        append: true

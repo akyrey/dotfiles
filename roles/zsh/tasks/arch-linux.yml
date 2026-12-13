@@ -1,3 +1,4 @@
+---
 - name: Install zsh with pacman
   community.general.pacman:
     name:

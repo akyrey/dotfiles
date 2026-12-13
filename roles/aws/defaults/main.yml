@@ -1,0 +1,4 @@
+# AWS CLI v2 from the official installers (always the latest release)
+aws_cli_bin: /usr/local/bin/aws
+aws_cli_macos_pkg_url: https://awscli.amazonaws.com/AWSCLIV2.pkg
+aws_cli_linux_zip_url: "https://awscli.amazonaws.com/awscli-exe-linux-{{ ansible_facts.architecture }}.zip"
