@@ -16,8 +16,13 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Install Ansible collections
         run: uvx --from ansible-core==2.22.* ansible-galaxy collection install -r requirements.yml
+      # The syntax check loads the vault ids but decrypts nothing: CI has no
+      # keyring, so give it a placeholder password instead of the client script
       - name: Run ansible-lint
-        run: uvx --from ansible-lint==26.11.* --with ansible-core==2.22.* ansible-lint
+        run: |
+          echo placeholder > "$RUNNER_TEMP/vault-pass"
+          ANSIBLE_VAULT_IDENTITY_LIST="dotfiles@$RUNNER_TEMP/vault-pass" \
+            uvx --from ansible-lint==26.11.* --with ansible-core==2.22.* ansible-lint
 
   shellcheck:
     runs-on: ubuntu-latest
