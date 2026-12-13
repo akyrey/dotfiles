@@ -1,0 +1,27 @@
+---
+# One-off cleanup from when tool versions were managed by asdf. Installed
+# tool versions in ~/.asdf are left alone: delete the folder when ready.
+- name: Check the old asdf ~/.tool-versions link
+  ansible.builtin.stat:
+    path: "{{ dotfiles_user_home }}/.tool-versions"
+  register: mise_old_tool_versions
+
+- name: Remove the old asdf ~/.tool-versions link
+  ansible.builtin.file:
+    path: "{{ dotfiles_user_home }}/.tool-versions"
+    state: absent
+  when:
+    - mise_old_tool_versions.stat.islnk | default(false)
+    - "'/roles/asdf/files/' in mise_old_tool_versions.stat.lnk_target"
+
+- name: Uninstall asdf from Homebrew
+  community.general.homebrew:
+    name: asdf
+    state: absent
+  when: ansible_facts.os_family == "Darwin"
+
+- name: Remove the asdf binary
+  ansible.builtin.file:
+    path: "{{ mise_linux_bin_dir }}/asdf"
+    state: absent
+  when: ansible_facts.system == "Linux"

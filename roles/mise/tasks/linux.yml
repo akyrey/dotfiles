@@ -1,0 +1,54 @@
+---
+- name: Check installed mise version
+  ansible.builtin.command: "{{ mise_bin }} version"
+  register: mise_installed_version
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+# `mise self-update` may have moved past mise_version: only install when
+# mise is missing or older
+- name: Install mise {{ mise_version }}
+  when: >-
+    mise_installed_version.rc != 0
+    or (mise_installed_version.stdout.split() | first) is version(mise_version, '<')
+  block:
+    - name: Create mise bin directory
+      ansible.builtin.file:
+        path: "{{ mise_linux_bin_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Create temporary download directory
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: mise
+      register: mise_tmp
+      check_mode: false
+
+    - name: Download mise release
+      ansible.builtin.get_url:
+        url: "{{ mise_release_url }}"
+        dest: "{{ mise_tmp.path }}/mise.tar.gz"
+        checksum: "sha256:{{ mise_checksums_url }}"
+        mode: "0644"
+
+    - name: Extract mise release
+      ansible.builtin.unarchive:
+        src: "{{ mise_tmp.path }}/mise.tar.gz"
+        dest: "{{ mise_tmp.path }}"
+        remote_src: true
+
+    - name: Install mise binary
+      ansible.builtin.copy:
+        src: "{{ mise_tmp.path }}/mise/bin/mise"
+        dest: "{{ mise_bin }}"
+        remote_src: true
+        mode: "0755"
+  always:
+    - name: Remove temporary download directory
+      ansible.builtin.file:
+        path: "{{ mise_tmp.path }}"
+        state: absent
+      when: mise_tmp.path is defined
+      check_mode: false

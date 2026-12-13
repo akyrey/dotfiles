@@ -1,0 +1,114 @@
+---
+- name: Install mise on macOS
+  community.general.homebrew:
+    name: mise
+    state: present
+  when: ansible_facts.os_family == "Darwin"
+  tags:
+    - install
+    - mise
+
+- name: Install mise on Linux
+  ansible.builtin.import_tasks: linux.yml
+  when: ansible_facts.system == "Linux"
+  tags:
+    - install
+    - update
+    - mise
+
+- name: Remove asdf, replaced by mise
+  ansible.builtin.import_tasks: migrate.yml
+  tags:
+    - install
+    - mise
+
+- name: Create mise config directory
+  ansible.builtin.file:
+    path: "{{ mise_config_dest | dirname }}"
+    state: directory
+    mode: "0755"
+  tags:
+    - install
+    - mise
+
+- name: Symlink global mise config
+  ansible.builtin.file:
+    src: "{{ mise_config_file }}"
+    dest: "{{ mise_config_dest }}"
+    state: link
+    force: true
+  tags:
+    - install
+    - mise
+
+- name: Install mise tools
+  environment:
+    # pnpm and node-based tools need the tools mise just installed
+    PATH: "{{ mise_bin | dirname }}:{{ mise_shims_dir }}:{{ ansible_facts.env.PATH }}"
+    MISE_DATA_DIR: "{{ mise_data_dir }}"
+  block:
+    - name: Check for missing mise tools
+      ansible.builtin.command:
+        cmd: "{{ mise_bin }} install --dry-run-code"
+        chdir: "{{ dotfiles_user_home }}"
+      register: mise_missing
+      changed_when: false
+      # Exits 1 when something needs installing. A check run on a new
+      # machine has no mise to ask yet.
+      failed_when: mise_missing.rc not in [0, 1] and not ansible_check_mode
+      check_mode: false
+      tags:
+        - install
+        - update
+        - mise
+
+    - name: Install tool versions from the mise config
+      ansible.builtin.command:
+        cmd: "{{ mise_bin }} install"
+        chdir: "{{ dotfiles_user_home }}"
+      when: mise_missing.rc == 1
+      changed_when: true
+      tags:
+        - install
+        - update
+        - mise
+
+    # --- Upgrades: only with the update tag (bin/update.sh) -----------------
+    # Homebrew upgrades mise on macOS
+    - name: Update mise
+      ansible.builtin.command: "{{ mise_bin }} self-update --yes"
+      register: mise_self_update
+      changed_when: "'already up to date' not in (mise_self_update.stdout ~ mise_self_update.stderr)"
+      when:
+        - dotfiles_upgrading
+        - ansible_facts.system == "Linux"
+      tags:
+        - never
+        - update
+
+    # Versions are pinned in files/config.toml on purpose: report newer
+    # releases instead of switching to them
+    - name: Find newer releases of mise tools
+      ansible.builtin.command:
+        cmd: "{{ mise_bin }} outdated --bump --global --json"
+        chdir: "{{ dotfiles_user_home }}"
+      register: mise_outdated
+      changed_when: false
+      check_mode: false
+      when: dotfiles_upgrading
+      tags:
+        - never
+        - update
+
+    - name: Report mise tools with a newer release
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.key }} {{ item.value.requested }} → {{ item.value.latest }}:
+          bump it with `mise use -g {{ item.key }}@{{ item.value.latest }}`
+      loop: "{{ mise_outdated.stdout | from_json | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+      when: dotfiles_upgrading
+      tags:
+        - never
+        - update

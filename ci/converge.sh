@@ -10,7 +10,7 @@ set -euo pipefail
 
 readonly CI_USER=dev
 readonly REPO=/dotfiles
-readonly DEFAULT_TAGS=(git zsh tmux scripts asdf nvim ghostty)
+readonly DEFAULT_TAGS=(git zsh tmux scripts mise nvim ghostty)
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
