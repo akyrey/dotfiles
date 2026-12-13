@@ -1,6 +1,68 @@
-- name: Install hammerspoon on MacOS
-  community.general.homebrew:
-    name:
-      - hammerspoon
+- name: Remove Hammerspoon 1
+  community.general.homebrew_cask:
+    name: hammerspoon
     state: absent
-    update_homebrew: yes
+
+- name: Check for Hammerspoon 2
+  ansible.builtin.stat:
+    path: "{{ hammerspoon_app }}"
+  register: hammerspoon_app_stat
+
+- name: Install Hammerspoon 2 {{ hammerspoon_version }}
+  when: not hammerspoon_app_stat.stat.exists
+  block:
+    - name: Create a temporary Hammerspoon download directory
+      ansible.builtin.tempfile:
+        state: directory
+      register: hammerspoon_tmp
+      check_mode: false
+
+    - name: Download Hammerspoon 2
+      ansible.builtin.get_url:
+        url: "{{ hammerspoon_release_url }}"
+        dest: "{{ hammerspoon_tmp.path }}/hammerspoon.zip"
+        checksum: "sha256:{{ hammerspoon_release_sha256 }}"
+        mode: "0644"
+
+    # ditto, not unarchive: the zip keeps extended attributes in __MACOSX,
+    # which ditto restores and unzip would extract as a folder
+    - name: Extract Hammerspoon 2 into /Applications
+      ansible.builtin.command:
+        argv: [ditto, -x, -k, "{{ hammerspoon_tmp.path }}/hammerspoon.zip", "{{ hammerspoon_app | dirname }}"]
+        creates: "{{ hammerspoon_app }}"
+  always:
+    - name: Remove the temporary Hammerspoon download directory
+      ansible.builtin.file:
+        path: "{{ hammerspoon_tmp.path }}"
+        state: absent
+      when: hammerspoon_tmp.path is defined
+
+# A real directory with the repo files linked in: onboarding copies its template
+# files (bundle.js, package.json) into the config directory, and those must not
+# end up in the repo.
+- name: Create the Hammerspoon 2 config directory
+  ansible.builtin.file:
+    path: "{{ hammerspoon_config_dir }}"
+    state: directory
+    mode: "0755"
+
+- name: Link the Hammerspoon 2 config files
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ item }}"
+    dest: "{{ hammerspoon_config_dir }}/{{ item }}"
+    state: link
+    force: true
+  loop: "{{ hammerspoon_config_files }}"
+
+- name: Check for the Hammerspoon 1 config link
+  ansible.builtin.stat:
+    path: "{{ dotfiles_user_home }}/.hammerspoon"
+  register: hammerspoon_legacy_config
+
+- name: Remove the Hammerspoon 1 config link
+  ansible.builtin.file:
+    path: "{{ dotfiles_user_home }}/.hammerspoon"
+    state: absent
+  when:
+    - hammerspoon_legacy_config.stat.islnk | default(false)
+    - hammerspoon_legacy_config.stat.lnk_source == role_path ~ '/files'
