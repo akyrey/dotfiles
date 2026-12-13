@@ -2,14 +2,14 @@
   community.general.homebrew:
     name: asdf
     state: present
-  when: ansible_os_family == "Darwin"
+  when: ansible_facts.os_family == "Darwin"
   tags:
     - install
     - asdf
 
 - name: Install asdf on Linux
   import_tasks: linux.yml
-  when: ansible_system == "Linux"
+  when: ansible_facts.system == "Linux"
   tags:
     - install
     - update

@@ -1,5 +1,5 @@
 - name: Add additional apt gpg keys and sources
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   become: true
   block:
     - name: Docker apt key and repository
@@ -38,7 +38,7 @@
     - apt
 
 - name: Install system packages
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   become: true
   ansible.builtin.apt:
     name:
@@ -75,7 +75,7 @@
     - apt
 
 - name: Add Flathub repository
-  when: ansible_distribution == "Pop!_OS"
+  when: ansible_facts.distribution == "Pop!_OS"
   become: true
   ansible.builtin.shell: flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
   tags:
@@ -83,7 +83,7 @@
     - core
 
 - name: Install common apps through Flatpak
-  when: ansible_distribution == "Pop!_OS"
+  when: ansible_facts.distribution == "Pop!_OS"
   community.general.flatpak:
     name:
       - com.bitwarden.desktop
@@ -99,7 +99,7 @@
     - core
 
 - name: Install Lazygit
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   become: true
   block:
     - name: Check if it's already installed
@@ -125,7 +125,7 @@
     - lazygit
 
 - name: Install Lazydocker
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   block:
     - name: Check if it's already installed
       stat:
@@ -146,7 +146,7 @@
     - lazydocker
 
 - name: Update all packages to their latest version
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   become: true
   ansible.builtin.apt:
     name: "*"
@@ -158,7 +158,7 @@
     - apt
 
 - name: Update all Flatpak packages
-  when: ansible_distribution == "Pop!_OS"
+  when: ansible_facts.distribution == "Pop!_OS"
   become: true
   ansible.builtin.command: flatpak update --noninteractive
   register: flatpak_update_output
@@ -168,7 +168,7 @@
     - core
 
 - name: Install Google Chrome
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   block:
     - name: Install dependencies
       become: true
@@ -190,7 +190,7 @@
     - core
 
 - name: Install Layan cursor
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   block:
   - name: Clone repo
     git:

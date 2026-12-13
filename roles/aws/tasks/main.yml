@@ -7,13 +7,13 @@
     - aws
 
 - include_tasks: roles/aws/tasks/macos.yml
-  when: not aws_cli.stat.exists and ansible_os_family == "Darwin"
+  when: not aws_cli.stat.exists and ansible_facts.os_family == "Darwin"
   tags:
     - install
     - aws
 
 - include_tasks: roles/aws/tasks/linux.yml
-  when: not aws_cli.stat.exists and (ansible_os_family == "Archlinux" or ansible_os_family == "Debian")
+  when: not aws_cli.stat.exists and (ansible_facts.os_family == "Archlinux" or ansible_facts.os_family == "Debian")
   tags:
     - install
     - aws

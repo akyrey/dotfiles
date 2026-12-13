@@ -1,14 +1,14 @@
 # asdf release installed on Linux (macOS uses the Homebrew formula).
 asdf_version: "0.20.2"
-asdf_linux_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_architecture] }}"
+asdf_linux_arch: "{{ {'x86_64': 'amd64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"
 asdf_release_url: >-
   https://github.com/asdf-vm/asdf/releases/download/v{{ asdf_version }}/asdf-v{{ asdf_version }}-linux-{{ asdf_linux_arch }}.tar.gz
 asdf_linux_bin_dir: "{{ dotfiles_user_home }}/.local/bin"
 
 asdf_bin: >-
   {{
-    ((ansible_machine == 'arm64') | ternary('/opt/homebrew', '/usr/local')) ~ '/bin/asdf'
-    if ansible_os_family == 'Darwin'
+    ((ansible_facts.machine == 'arm64') | ternary('/opt/homebrew', '/usr/local')) ~ '/bin/asdf'
+    if ansible_facts.os_family == 'Darwin'
     else asdf_linux_bin_dir ~ '/asdf'
   }}
 
@@ -17,7 +17,7 @@ asdf_data_dir: "{{ lookup('ansible.builtin.env', 'ASDF_DATA_DIR') or dotfiles_us
 # Plugins call `asdf` themselves (e.g. to reshim) and some need tools that
 # were just installed (pnpm runs npm), so both must be on PATH even on a
 # fresh machine whose shell doesn't set it up yet.
-asdf_path: "{{ asdf_bin | dirname }}:{{ asdf_data_dir }}/shims:{{ ansible_env.PATH }}"
+asdf_path: "{{ asdf_bin | dirname }}:{{ asdf_data_dir }}/shims:{{ ansible_facts.env.PATH }}"
 
 # Global tool versions: symlinked to ~/.tool-versions, so `asdf set -u` edits
 # this file. A plugin is added for every tool listed in it.

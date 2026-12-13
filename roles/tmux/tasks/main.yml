@@ -1,17 +1,17 @@
 - include_tasks: roles/tmux/tasks/arch-linux.yml
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - tmux
 
 - include_tasks: roles/tmux/tasks/debian.yml
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - tmux
 
 - include_tasks: roles/tmux/tasks/macos.yml
-  when: ansible_os_family == "Darwin"
+  when: ansible_facts.os_family == "Darwin"
   tags:
     - install
     - tmux
