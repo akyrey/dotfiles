@@ -1,0 +1,19 @@
+# macOS settings (`defaults write`), recorded from the current Mac: only the
+# ones that differ from Apple's defaults. Add an entry to manage another one;
+# `defaults read DOMAIN KEY` shows the current value.
+# restart: the app to restart for the change to show (Dock, Finder, SystemUIServer)
+macos_defaults:
+  # Dock
+  - { domain: com.apple.dock, key: autohide, type: bool, value: true, restart: Dock }
+  # Finder: list view in new windows
+  - { domain: com.apple.finder, key: FXPreferredViewStyle, type: string, value: Nlsv, restart: Finder }
+  # Keyboard: fast repeat, no accent popup on hold (key repeat in vim), Tab
+  # moves focus between all controls
+  # (types match what System Settings stores: osx_defaults won't change a type)
+  - { domain: NSGlobalDomain, key: KeyRepeat, type: float, value: 2 }
+  - { domain: NSGlobalDomain, key: InitialKeyRepeat, type: float, value: 25 }
+  # Stored as the string "0" on the current Mac; macOS reads it as false
+  - { domain: NSGlobalDomain, key: ApplePressAndHoldEnabled, type: string, value: "0" }
+  - { domain: NSGlobalDomain, key: AppleKeyboardUIMode, type: int, value: 1 }
+  # Appearance
+  - { domain: NSGlobalDomain, key: AppleInterfaceStyle, type: string, value: Dark }

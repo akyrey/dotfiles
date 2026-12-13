@@ -1,0 +1,16 @@
+---
+- name: Apply macOS settings
+  community.general.osx_defaults:
+    domain: "{{ item.domain }}"
+    key: "{{ item.key }}"
+    type: "{{ item.type }}"
+    value: "{{ item.value }}"
+    state: present
+  loop: "{{ macos_defaults }}"
+  loop_control:
+    label: "{{ item.domain }} {{ item.key }}"
+  when: ansible_facts.os_family == "Darwin"
+  notify: "{{ ('Restart ' ~ item.restart) if item.restart is defined else omit }}"
+  tags:
+    - install
+    - macos

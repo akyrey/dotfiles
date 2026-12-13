@@ -84,6 +84,10 @@
     - role: hammerspoon
       tags:
         - hammerspoon
+    - role: macos
+      when: ansible_facts.os_family == "Darwin"
+      tags:
+        - macos
     - role: kde
       when: ansible_facts.system == "Linux"
       tags:

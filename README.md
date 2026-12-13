@@ -87,6 +87,12 @@ The `/etc/hosts` file is missing current hostname. Retrieve it using `hostname` 
 127.0.0.1   localhost <hostname>
 ```
 
+## macOS settings
+
+`roles/macos/defaults/main.yml` lists the macOS settings (`defaults write`) the
+`macos` role applies: Dock, Finder, keyboard repeat, appearance. Add entries
+there; `defaults read DOMAIN KEY` shows a setting's current value.
+
 ## Linting
 
 CI runs [ansible-lint](https://docs.ansible.com/projects/lint/) (configured in
