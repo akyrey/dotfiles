@@ -1,17 +1,17 @@
 - include_tasks: roles/nvim/tasks/debian.yml
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - nvim
 
 - include_tasks: roles/nvim/tasks/arch-linux.yml
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - nvim
 
 - include_tasks: roles/nvim/tasks/macos.yml
-  when: ansible_os_family == "Darwin"
+  when: ansible_facts.os_family == "Darwin"
   tags:
     - install
     - nvim

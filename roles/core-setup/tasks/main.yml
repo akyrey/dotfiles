@@ -1,11 +1,11 @@
 - include_tasks: roles/core-setup/tasks/arch-linux.yml
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - core
 
 - include_tasks: roles/core-setup/tasks/debian.yml
-  when: ansible_os_family == "Debian"
+  when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - core
@@ -42,7 +42,7 @@
   ansible.builtin.user:
     append: yes
     groups: docker
-    name: "{{ ansible_env['USER'] }}"
+    name: "{{ ansible_facts.env['USER'] }}"
   tags:
     - install
     - core

@@ -1,5 +1,5 @@
 - name: Install system packages
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   become: true
   community.general.pacman:
     name:
@@ -27,7 +27,7 @@
     - core
 
 - name: Complete docker installation
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   block:
     - name: Add current user to docker group
       become: true
@@ -58,7 +58,7 @@
     - core
 
 - name: Update all packages to their latest version
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   become: true
   community.general.pacman:
     update_cache: true
@@ -68,7 +68,7 @@
     - core
 
 - name: Install aur system packages
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   kewlfft.aur.aur:
     name:
       - bitwarden
@@ -97,7 +97,7 @@
     - core
 
 - name: Update all AUR packages to their latest version
-  when: ansible_os_family == "Archlinux"
+  when: ansible_facts.os_family == "Archlinux"
   kewlfft.aur.aur:
     aur_only: yes
     update_cache: yes
@@ -107,7 +107,7 @@
     - core
 
 - name: Install System76 dependencies
-  when: ansible_system_vendor == "System76" and ansible_os_family == "Archlinux"
+  when: ansible_facts.system_vendor == "System76" and ansible_facts.os_family == "Archlinux"
   block:
     - name: Install System76 drivers
       kewlfft.aur.aur:
