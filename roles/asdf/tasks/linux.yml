@@ -1,0 +1,43 @@
+- name: Check installed asdf version
+  command: "{{ asdf_bin }} version"
+  register: asdf_installed_version
+  changed_when: false
+  failed_when: false
+
+- name: Install asdf {{ asdf_version }}
+  when: asdf_installed_version.rc != 0 or asdf_version not in asdf_installed_version.stdout
+  block:
+    - name: Create asdf bin directory
+      file:
+        path: "{{ asdf_linux_bin_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Create temporary download directory
+      tempfile:
+        state: directory
+        suffix: asdf
+      register: asdf_tmp
+      check_mode: false
+
+    - name: Download asdf release
+      get_url:
+        url: "{{ asdf_release_url }}"
+        dest: "{{ asdf_tmp.path }}/asdf.tar.gz"
+        checksum: "md5:{{ asdf_release_url }}.md5"
+        mode: "0644"
+
+    # The release tarball contains only the asdf binary
+    - name: Extract asdf binary
+      unarchive:
+        src: "{{ asdf_tmp.path }}/asdf.tar.gz"
+        dest: "{{ asdf_linux_bin_dir }}"
+        remote_src: true
+        mode: "0755"
+  always:
+    - name: Remove temporary download directory
+      file:
+        path: "{{ asdf_tmp.path }}"
+        state: absent
+      when: asdf_tmp.path is defined
+      check_mode: false
