@@ -98,6 +98,12 @@ ai_skill_repos:
       - receiving-code-review
       - verification-before-completion
 
+  - repo: https://github.com/GoogleChrome/modern-web-guidance.git
+    dest: "{{ dotfiles_user_home }}/.modern-web-guidance"
+    skills_dir: skills
+    skills:
+      - modern-web-guidance
+
   - repo: https://github.com/kepano/obsidian-skills.git
     dest: "{{ dotfiles_user_home }}/.obsidian-skills"
     skills_dir: skills
