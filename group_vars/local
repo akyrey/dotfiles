@@ -1,2 +1,6 @@
 dotfiles_user_home: "{{ '~' | expanduser }}"
 dotfiles_home: "{{ dotfiles_user_home }}/.dotfiles"
+
+# Machine profile: personal or work. Set DOTFILES_PROFILE on the personal machine
+# (e.g. `DOTFILES_PROFILE=personal bin/bootstrap.sh ai`); defaults to work.
+dotfiles_profile: "{{ lookup('env', 'DOTFILES_PROFILE') | default('work', true) }}"

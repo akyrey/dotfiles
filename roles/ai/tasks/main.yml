@@ -9,6 +9,18 @@
 # Code and OpenCode user-level config directories.
 # =============================================================================
 
+- name: Validate machine profile
+  assert:
+    that: dotfiles_profile in ai_ecc_profile_skills
+    fail_msg: >-
+      Unknown DOTFILES_PROFILE '{{ dotfiles_profile }}'; expected one of
+      {{ ai_ecc_profile_skills.keys() | join(', ') }}
+    quiet: true
+  tags:
+    - install
+    - update
+    - ai
+
 - name: Clone AI skill repositories
   git:
     repo: "{{ item.repo }}"

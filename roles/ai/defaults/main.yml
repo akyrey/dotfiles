@@ -17,40 +17,7 @@ ai_skill_repos:
   - repo: https://github.com/affaan-m/ECC.git
     dest: "{{ ai_ecc_dir }}"
     skills_dir: skills
-    skills:
-      # Languages and frameworks
-      - laravel-patterns
-      - laravel-security
-      - laravel-tdd
-      - laravel-verification
-      - laravel-plugin-discovery
-      - golang-patterns
-      - golang-testing
-      # Data and infrastructure
-      - postgres-patterns
-      - mysql-patterns
-      - redis-patterns
-      - database-migrations
-      - docker-patterns
-      - kubernetes-patterns
-      - deployment-patterns
-      # Workflow
-      - api-design
-      - coding-standards
-      - error-handling
-      - e2e-testing
-      - tdd-workflow
-      - verification-loop
-      - security-review
-      - security-scan
-      - git-workflow
-      - search-first
-      - deep-research
-      - research-ops
-      - documentation-lookup
-      - jira-integration
-      - mcp-server-patterns
-      - strategic-compact
+    skills: "{{ ai_ecc_skills + ai_ecc_profile_skills[dotfiles_profile] }}"
 
   - repo: https://github.com/mattpocock/skills.git
     dest: "{{ dotfiles_user_home }}/.mattpocock-skills"
@@ -116,14 +83,58 @@ ai_skill_repos:
       - obsidian-markdown
 
 # =============================================================================
-# ECC agents, commands and rules
+# ECC skills, agents, commands and rules
 # =============================================================================
+# Each list is the common entries plus the ones for the machine's profile
+# (dotfiles_profile, set per machine via the DOTFILES_PROFILE env var).
 
-ai_ecc_agents:
-  - php-reviewer
+ai_ecc_skills:
+  # Languages and frameworks
+  - golang-patterns
+  - golang-testing
+  # Data and infrastructure
+  - redis-patterns
+  - database-migrations
+  - docker-patterns
+  - kubernetes-patterns
+  - deployment-patterns
+  # Workflow
+  - api-design
+  - coding-standards
+  - error-handling
+  - e2e-testing
+  - tdd-workflow
+  - verification-loop
+  - security-review
+  - security-scan
+  - git-workflow
+  - search-first
+  - deep-research
+  - research-ops
+  - documentation-lookup
+  - jira-integration
+  - mcp-server-patterns
+  - strategic-compact
+
+ai_ecc_profile_skills:
+  personal:
+    - postgres-patterns
+    - rust-patterns
+    - rust-testing
+    - react-patterns
+    - react-testing
+    - react-performance
+  work:
+    - laravel-patterns
+    - laravel-security
+    - laravel-tdd
+    - laravel-verification
+    - laravel-plugin-discovery
+    - mysql-patterns
+
+ai_ecc_common_agents:
   - go-reviewer
   - typescript-reviewer
-  - database-reviewer
   - security-reviewer
   - code-reviewer
   - pr-test-analyzer
@@ -139,7 +150,18 @@ ai_ecc_agents:
   - e2e-runner
   - performance-optimizer
 
-ai_ecc_commands:
+ai_ecc_profile_agents:
+  personal:
+    - database-reviewer
+    - rust-reviewer
+    - rust-build-resolver
+    - react-reviewer
+  work:
+    - php-reviewer
+
+ai_ecc_agents: "{{ ai_ecc_common_agents + ai_ecc_profile_agents[dotfiles_profile] }}"
+
+ai_ecc_common_commands:
   - plan
   - code-review
   - review-pr
@@ -157,9 +179,27 @@ ai_ecc_commands:
   - resume-session
   - sessions
 
+ai_ecc_profile_commands:
+  personal:
+    - rust-build
+    - rust-review
+    - rust-test
+  work: []
+
+ai_ecc_commands: "{{ ai_ecc_common_commands + ai_ecc_profile_commands[dotfiles_profile] }}"
+
 # Whole directories, so the ../common/ references in language rules resolve.
-ai_ecc_rules:
+ai_ecc_common_rules:
   - common
   - typescript
   - golang
-  - php
+  - web
+
+ai_ecc_profile_rules:
+  personal:
+    - rust
+    - react
+  work:
+    - php
+
+ai_ecc_rules: "{{ ai_ecc_common_rules + ai_ecc_profile_rules[dotfiles_profile] }}"
