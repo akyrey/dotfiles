@@ -69,13 +69,7 @@
       tags:
         - ideavim
 
-    # 4. Terminals and desktop
-    - role: kitty
-      tags:
-        - kitty
-    - role: wezterm
-      tags:
-        - wezterm
+    # 4. Desktop
     - role: hammerspoon
       tags:
         - hammerspoon

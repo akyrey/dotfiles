@@ -1,4 +1,4 @@
-run-or-raise "org.wezfurlong.wezterm.org.wezfurlong.wezterm" wezterm
+run-or-raise com.mitchellh.ghostty ghostty
 run-or-raise brave-browser.Brave-browser brave-browser
 run-or-raise google-chrome.Google-chrome google-chrome
 run-or-raise slack.Slack slack
