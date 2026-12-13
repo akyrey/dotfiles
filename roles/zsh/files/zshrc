@@ -42,7 +42,6 @@ unfunction _zsh_compinit
 source "$DOTFILES/roles/zsh/aliases.zsh"
 source "$DOTFILES/roles/zsh/env.zsh"
 source "$DOTFILES/roles/zsh/path.zsh"
-[[ -r $HOME/.venv/bin/activate ]] && VIRTUAL_ENV_DISABLE_PROMPT=1 source "$HOME/.venv/bin/activate"
 
 # pnpm
 export PNPM_HOME="$HOME/.local/share/pnpm"
@@ -51,7 +50,6 @@ case ":$PATH:" in
   *) export PATH="$PNPM_HOME:$PATH" ;;
 esac
 
-export PATH="$PATH:$HOME/.turso"
 export PATH="$HOME/.local/bin:$PATH"
 
 # fzf key bindings (Ctrl-R, Ctrl-T, Alt-C) and completion
