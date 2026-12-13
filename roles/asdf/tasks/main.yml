@@ -63,3 +63,38 @@
         - install
         - update
         - asdf
+
+    # --- Upgrades: only with the update tag (bin/update.sh) -----------------
+    - name: Update asdf plugins
+      ansible.builtin.command: "{{ asdf_bin }} plugin update --all"
+      register: asdf_plugin_update
+      changed_when: "'Updating' in asdf_plugin_update.stdout"
+      tags:
+        - never
+        - update
+
+    # Versions are pinned in files/tool-versions on purpose: report newer
+    # releases instead of switching to them
+    - name: Find the latest release of each asdf tool
+      ansible.builtin.command: "{{ asdf_bin }} latest {{ item }}"
+      loop: "{{ asdf_tools }}"
+      register: asdf_latest
+      changed_when: false
+      failed_when: false
+      check_mode: false
+      tags:
+        - never
+        - update
+
+    - name: Report asdf tools with a newer release
+      ansible.builtin.debug:
+        msg: >-
+          {{ item.item }} {{ asdf_pinned[item.item] }} → {{ item.stdout | trim }}:
+          bump it with `asdf set -u {{ item.item }} {{ item.stdout | trim }}`
+      loop: "{{ asdf_latest.results }}"
+      loop_control:
+        label: "{{ item.item }}"
+      when: item.rc == 0 and (item.stdout | trim) != asdf_pinned[item.item]
+      tags:
+        - never
+        - update

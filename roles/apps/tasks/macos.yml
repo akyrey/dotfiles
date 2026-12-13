@@ -1,0 +1,36 @@
+---
+- name: Install apps from the Brewfile
+  environment: "{{ apps_brew_environment }}"
+  block:
+    - name: List the casks in the Brewfile
+      ansible.builtin.command:
+        argv: ["{{ apps_brew }}", bundle, list, --cask, --file, "{{ apps_brewfile }}"]
+      register: apps_brewfile_casks
+      changed_when: false
+      check_mode: false
+
+    - name: List the installed casks
+      ansible.builtin.command:
+        argv: ["{{ apps_brew }}", list, --cask, "-1"]
+      register: apps_installed_casks
+      changed_when: false
+      check_mode: false
+
+    # An app installed by hand blocks `brew bundle`. --adopt takes it over in
+    # place, but only when it is the same version as the cask; otherwise
+    # --force replaces it with the cask's version (settings in ~/Library stay).
+    - name: Take over apps that were installed by hand
+      ansible.builtin.shell: >-
+        {{ apps_brew | quote }} install --cask --adopt --appdir={{ apps_cask_appdir | quote }} {{ item | quote }}
+        || {{ apps_brew | quote }} install --cask --force --appdir={{ apps_cask_appdir | quote }} {{ item | quote }}
+      loop: >-
+        {{ apps_brewfile_casks.stdout_lines
+           | difference(apps_installed_casks.stdout_lines) }}
+      changed_when: true
+
+    # --no-upgrade: installing must not upgrade; bin/update.sh does that
+    - name: Install the rest of the Brewfile
+      ansible.builtin.command:
+        argv: ["{{ apps_brew }}", bundle, install, --no-upgrade, --file, "{{ apps_brewfile }}"]
+      register: apps_bundle
+      changed_when: "'Installing' in apps_bundle.stdout"

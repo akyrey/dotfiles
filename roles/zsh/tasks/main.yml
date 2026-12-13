@@ -142,3 +142,13 @@
     - dotfiles
     - install
     - zsh
+
+# --- Upgrades: only with the update tag (bin/update.sh) ---------------------
+- name: Update zsh plugins
+  ansible.builtin.command:
+    argv: [zsh, -c, 'source "$1" && antidote update', _, "{{ dotfiles_user_home }}/.antidote/antidote.zsh"]
+  register: zsh_antidote_update
+  changed_when: "'updating' in zsh_antidote_update.stdout | lower"
+  tags:
+    - never
+    - update

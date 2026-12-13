@@ -1,0 +1,25 @@
+---
+- name: Include macos tasks
+  ansible.builtin.import_tasks: macos.yml
+  when: ansible_facts.os_family == "Darwin"
+
+- name: Include arch-linux tasks
+  ansible.builtin.import_tasks: arch-linux.yml
+  when: ansible_facts.os_family == "Archlinux"
+
+- name: Include debian tasks
+  ansible.builtin.import_tasks: debian.yml
+  when: ansible_facts.os_family == "Debian"
+
+- name: Check for rustup
+  ansible.builtin.stat:
+    path: "{{ updates_rustup }}"
+  register: updates_rustup_stat
+
+# Not installed by any role, but kept up to date when present
+- name: Update Rust toolchains
+  ansible.builtin.command:
+    argv: ["{{ updates_rustup }}", update]
+  register: updates_rustup_run
+  changed_when: "'updated' in updates_rustup_run.stdout"
+  when: updates_rustup_stat.stat.exists

@@ -1,0 +1,57 @@
+# Apps and command-line tools that no other role installs.
+#
+# Installed by the apps role (bin/bootstrap.sh apps) and upgraded by
+# bin/update.sh. Roles still install their own tools (git, tmux, nvim's build
+# deps, ghostty...), so those aren't listed here.
+#
+# App Store apps (mas) need you signed in to the App Store. Find an app's ID
+# with `mas search NAME` or `mas list`.
+
+# Homebrew passes through only HOMEBREW_* variables: the apps role sets this
+profile = ENV.fetch("HOMEBREW_DOTFILES_PROFILE", "")
+
+# --- Command-line tools ------------------------------------------------------
+brew "fzf"
+brew "gawk"
+brew "gh"
+brew "git-cliff"
+brew "imagemagick"
+brew "mas"
+brew "mkcert"
+brew "ncdu"
+brew "poppler"
+brew "shellcheck"
+brew "tree-sitter-cli"
+brew "flyctl"
+
+# --- Apps on every Mac -------------------------------------------------------
+cask "appcleaner"
+cask "claude"
+cask "dbeaver-community"
+cask "docker-desktop"
+cask "google-chrome"
+cask "lens"
+cask "obsidian"
+cask "postman"
+cask "raycast"
+cask "t3-code"
+
+mas "Bitwarden", id: 1352778147
+mas "Raycast Companion", id: 6738274497
+mas "WireGuard", id: 1451685025
+
+# --- Personal Macs -----------------------------------------------------------
+if profile == "personal"
+  cask "godot"
+
+  mas "AdBlock for Safari", id: 1402042596
+  mas "Keynote", id: 409183694
+  mas "Numbers", id: 409203825
+  mas "Pages", id: 409201541
+  mas "WhatsApp", id: 310633997
+end
+
+# --- Work Macs ---------------------------------------------------------------
+if profile == "work"
+  # Add work-only apps here
+end

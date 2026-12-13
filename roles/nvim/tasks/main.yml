@@ -135,3 +135,26 @@
     - install
     - update
     - nvim
+
+# --- Upgrades: only with the update tag (bin/update.sh) ---------------------
+# Updates roles/nvim/files/lazy-lock.json in the repo: review and commit it
+- name: Update Neovim plugins
+  tags:
+    - never
+    - update
+  block:
+    - name: Read the plugin lockfile checksum
+      ansible.builtin.stat:
+        path: "{{ role_path }}/files/lazy-lock.json"
+      register: nvim_lock_before
+
+    - name: Sync Neovim plugins
+      ansible.builtin.command:
+        argv: ["{{ nvim_bin }}", --headless, "+Lazy! sync", +qa]
+      changed_when: false
+
+    - name: Check whether any plugin changed
+      ansible.builtin.stat:
+        path: "{{ role_path }}/files/lazy-lock.json"
+      register: nvim_lock_after
+      changed_when: nvim_lock_after.stat.checksum != nvim_lock_before.stat.checksum

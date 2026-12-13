@@ -1,0 +1,52 @@
+---
+- name: Upgrade Homebrew packages and apps
+  environment:
+    HOMEBREW_DOTFILES_PROFILE: "{{ dotfiles_profile }}"
+  block:
+    - name: Update Homebrew
+      ansible.builtin.command:
+        argv: ["{{ updates_brew }}", update, --quiet]
+      register: updates_brew_update
+      changed_when: "'Updated' in updates_brew_update.stdout"
+
+    # Not --greedy: casks that update themselves (auto_updates) are left to
+    # their own updater
+    - name: Upgrade Homebrew formulae and casks
+      ansible.builtin.command:
+        argv: ["{{ updates_brew }}", upgrade]
+      register: updates_brew_upgrade
+      changed_when: "'Upgrading' in updates_brew_upgrade.stdout"
+
+    - name: Check for the App Store CLI
+      ansible.builtin.stat:
+        path: "{{ updates_brew | dirname }}/mas"
+      register: updates_mas
+
+    - name: Upgrade App Store apps
+      ansible.builtin.command:
+        argv: ["{{ updates_brew | dirname }}/mas", upgrade]
+      register: updates_mas_upgrade
+      changed_when: "'Installed' in updates_mas_upgrade.stdout or 'Upgrading' in updates_mas_upgrade.stdout"
+      when: updates_mas.stat.exists
+
+    - name: Remove old Homebrew versions and downloads
+      ansible.builtin.command:
+        argv: ["{{ updates_brew }}", cleanup]
+      register: updates_brew_cleanup
+      changed_when: updates_brew_cleanup.stdout | length > 0
+
+# macOS updates usually need a restart, so they are reported, not installed
+- name: Check for macOS updates
+  ansible.builtin.command:
+    argv: [softwareupdate, --list]
+  register: updates_softwareupdate
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Report macOS updates
+  ansible.builtin.debug:
+    msg: >-
+      macOS updates are available, install them from System Settings:
+      {{ updates_softwareupdate.stdout_lines | select('search', '^\s*\* Label:') | map('regex_replace', '^\s*\* Label:\s*', '') | join(', ') }}
+  when: "'* Label:' in updates_softwareupdate.stdout"
