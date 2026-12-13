@@ -5,3 +5,13 @@
 #   ghostty +show-config --default --docs   all options and their defaults
 #   ghostty +validate-config                check this file
 #   https://ghostty.org/docs/config
+
+window-decoration = none
+macos-non-native-fullscreen = visible-menu
+fullscreen = true
+font-family = "CaskaydiaCove NFM Regular"
+mouse-hide-while-typing = true
+macos-icon = custom-style
+macos-icon-ghost-color = #30CB00
+macos-icon-screen-color = #666666
+shell-integration-features = true
