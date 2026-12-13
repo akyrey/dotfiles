@@ -1,3 +1,4 @@
+---
 # One-off cleanup of the old root build: it left root-owned files in the
 # source checkout and installed into /usr/local. Each step only runs (and
 # only asks for sudo) when there is something to fix.

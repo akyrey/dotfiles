@@ -1,3 +1,4 @@
+---
 # Neovim is built from source as the login user and installed under ~/.local,
 # so neither the build nor the install needs root.
 nvim_repo: https://github.com/neovim/neovim.git

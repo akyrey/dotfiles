@@ -1,11 +1,14 @@
-- import_tasks: roles/git/tasks/arch-linux.yml
+---
+- name: Include arch-linux tasks
+  ansible.builtin.import_tasks: arch-linux.yml
   when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - git-personal
     - git-euronovate
 
-- import_tasks: roles/git/tasks/debian.yml
+- name: Include debian tasks
+  ansible.builtin.import_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
   tags:
     - install
@@ -13,39 +16,39 @@
     - git-euronovate
 
 - name: Link global gitignore file
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/git/files/gitignore_global"
     dest: "{{ dotfiles_user_home }}/.gitignore_global"
     state: link
-    force: yes
+    force: true
   tags:
     - install
     - git-personal
     - git-euronovate
 
 - name: Symlink gitconfig file
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/git/files/gitconfig"
     dest: "{{ dotfiles_user_home }}/.gitconfig"
     state: link
-    force: yes
+    force: true
   tags:
     - install
 
 - name: Symlink gitconfig-personal file
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/git/files/gitconfig-personal"
     dest: "{{ dotfiles_user_home }}/.gitconfig-personal"
     state: link
-    force: yes
+    force: true
   tags:
     - install
 
 - name: Symlink gitconfig-work file
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/git/files/gitconfig-work"
     dest: "{{ dotfiles_user_home }}/.gitconfig-work"
     state: link
-    force: yes
+    force: true
   tags:
     - install

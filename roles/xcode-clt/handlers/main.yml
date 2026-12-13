@@ -1,4 +1,5 @@
+---
 - name: Delete Xcode Command Line Tools progress placeholder file
-  file:
+  ansible.builtin.file:
     path: /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
     state: absent

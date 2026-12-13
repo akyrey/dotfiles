@@ -25,7 +25,7 @@ display=Display\tMeta+P,Display\tMeta+P,Switch Display
 
 [khotkeys]
 _k_friendly_name=Custom Shortcuts Service
-{563009a2-cbfd-4b47-a2a2-eaa06790f098}=Alt+!,none,kitty
+{563009a2-cbfd-4b47-a2a2-eaa06790f098}=Alt+!,none,Ghostty
 {a2959d9d-3d14-40c8-bf13-43162c747de6}=Alt+$,none,Discord
 {c4784444-b4b1-4e81-b599-a273d405aa5f}=Alt+@,none,Firefox
 {c88163d1-216d-4a73-a5f8-38d0ed9a8a4c}=none,none,Microsoft Edge

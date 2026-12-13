@@ -1,7 +1,8 @@
+---
 - name: Ensure .kube directory exists.
-  file:
+  ansible.builtin.file:
     dest: "{{ dotfiles_user_home }}/.kube"
-    mode: 0700
+    mode: "0700"
     state: directory
   tags:
     - dotfiles
@@ -9,7 +10,7 @@
     - k8s
 
 - name: Install arsh79.me config
-  copy:
+  ansible.builtin.copy:
     src: "{{ dotfiles_home }}/roles/k8s/files/config"
     dest: "{{ dotfiles_user_home }}/.kube/config"
     mode: "0600"

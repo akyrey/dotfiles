@@ -1,3 +1,4 @@
+---
 - name: Install asdf on macOS
   community.general.homebrew:
     name: asdf
@@ -8,7 +9,7 @@
     - asdf
 
 - name: Install asdf on Linux
-  import_tasks: linux.yml
+  ansible.builtin.import_tasks: linux.yml
   when: ansible_facts.system == "Linux"
   tags:
     - install
@@ -16,7 +17,7 @@
     - asdf
 
 - name: Symlink global tool versions
-  file:
+  ansible.builtin.file:
     src: "{{ asdf_tool_versions_file }}"
     dest: "{{ dotfiles_user_home }}/.tool-versions"
     state: link
@@ -31,7 +32,7 @@
     ASDF_DATA_DIR: "{{ asdf_data_dir }}"
   block:
     - name: List asdf plugins
-      command: "{{ asdf_bin }} plugin list"
+      ansible.builtin.command: "{{ asdf_bin }} plugin list"
       register: asdf_plugin_list
       changed_when: false
       # Exits non-zero when no plugin is installed yet
@@ -42,15 +43,17 @@
         - asdf
 
     - name: Add asdf plugins
-      command: "{{ asdf_bin }} plugin add {{ item }}"
+      ansible.builtin.command: "{{ asdf_bin }} plugin add {{ item }}"
       loop: "{{ asdf_tools | difference(asdf_plugin_list.stdout_lines | map('trim') | list) }}"
+      # Only runs for plugins that are missing
+      changed_when: true
       tags:
         - install
         - update
         - asdf
 
     - name: Install tool versions from ~/.tool-versions
-      command: "{{ asdf_bin }} install"
+      ansible.builtin.command: "{{ asdf_bin }} install"
       args:
         chdir: "{{ dotfiles_user_home }}"
       register: asdf_install

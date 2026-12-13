@@ -1,22 +1,27 @@
-- include_tasks: debian.yml
+---
+- name: Include debian tasks
+  ansible.builtin.include_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - nvim
 
-- include_tasks: arch-linux.yml
+- name: Include arch-linux tasks
+  ansible.builtin.include_tasks: arch-linux.yml
   when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - nvim
 
-- include_tasks: macos.yml
+- name: Include macos tasks
+  ansible.builtin.include_tasks: macos.yml
   when: ansible_facts.os_family == "Darwin"
   tags:
     - install
     - nvim
 
-- import_tasks: migrate.yml
+- name: Include migrate tasks
+  ansible.builtin.import_tasks: migrate.yml
   tags:
     - install
     - update
@@ -57,6 +62,11 @@
     # The bundled libghostty-vt reads its version from git and aborts when it
     # finds the Neovim checkout's "nightly" tag: keep git inside .deps
     GIT_CEILING_DIRECTORIES: "{{ nvim_src_dir }}/.deps"
+  tags:
+    - install
+    - update
+    - nvim
+
   block:
     # The install prefix is cached by CMake, so start from a fresh build folder
     - name: Remove the previous nvim build folder
@@ -77,25 +87,34 @@
         content: "{{ nvim_source.after }}\n"
         dest: "{{ nvim_build_stamp }}"
         mode: "0644"
-  tags:
-    - install
-    - update
-    - nvim
 
-- name: Check if link to ~/.config/nvim folder already exists
-  stat:
+- name: Check the current ~/.config/nvim
+  ansible.builtin.stat:
     path: "{{ dotfiles_user_home }}/.config/nvim"
   register: nvim_config_folder
   tags:
     - install
     - nvim
 
+# A real folder (not our link) would otherwise silently win over the repo
+- name: Back up an existing ~/.config/nvim folder
+  ansible.builtin.command:
+    argv:
+      - mv
+      - "{{ dotfiles_user_home }}/.config/nvim"
+      - "{{ dotfiles_user_home }}/.config/nvim.bak"
+    creates: "{{ dotfiles_user_home }}/.config/nvim.bak"
+  when: nvim_config_folder.stat.exists and not nvim_config_folder.stat.islnk
+  tags:
+    - install
+    - nvim
+
 - name: Symlink neovim configurations
-  when: not nvim_config_folder.stat.exists
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/nvim/files"
     dest: "{{ dotfiles_user_home }}/.config/nvim"
     state: link
+    force: true
   tags:
     - install
     - nvim
@@ -105,7 +124,7 @@
 # the lazy.nvim plugin spec, which cloned the repos but never built anything;
 # the binaries actually used came from $GOPATH/bin. Install them properly here.
 - name: Install akyrey Go language servers
-  command: "go install {{ item }}@latest"
+  ansible.builtin.command: "go install {{ item }}@latest"
   loop:
     - github.com/akyrey/koseven-lsp/cmd/koseven-lsp
     - github.com/akyrey/laravel-lsp/cmd/laravel-lsp

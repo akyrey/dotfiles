@@ -1,4 +1,6 @@
-- import_tasks: macos.yml
+---
+- name: Include macos tasks
+  ansible.builtin.import_tasks: macos.yml
   when: ansible_facts.os_family == "Darwin"
   tags:
     - install

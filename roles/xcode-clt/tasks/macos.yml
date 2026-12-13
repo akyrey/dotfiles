@@ -1,29 +1,33 @@
+---
 - name: Check if Xcode Command Line Tools are installed
-  stat:
+  ansible.builtin.stat:
     path: /Library/Developer/CommandLineTools/usr/bin/clang
   register: xcode_clt_clang
 
 - name: Find XCode Command Line Tools installation package
-  shell: |
+  ansible.builtin.shell: |
+    set -o pipefail
     softwareupdate -l | grep -B 1 -E "Command Line (Developer|Tools)" | awk -F"*" '/^ +\*/ {print $2}' | sed 's/^ *//' | tail -n1
   register: xcode_clt_package
   when: not xcode_clt_clang.stat.exists
   changed_when: false
 
 - name: Print xcode_clt_package results
-  debug:
+  ansible.builtin.debug:
     var: xcode_clt_package
 
 - name: Create Xcode Command Line Tools progress placeholder file
-  file:
+  ansible.builtin.file:
     path: /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
     state: touch
+    mode: "0644"
   when: xcode_clt_package is not skipped
 
 - name: Install XCode Command Line Tools installation package
   become: true
-  command: softwareupdate -i "{{ xcode_clt_package.stdout }}"
+  ansible.builtin.command: softwareupdate -i "{{ xcode_clt_package.stdout }}"
   register: xcode_clt_installation
+  changed_when: true
   when: xcode_clt_package is not skipped
   notify:
     - "Delete Xcode Command Line Tools progress placeholder file"

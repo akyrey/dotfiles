@@ -1,18 +1,22 @@
-- include_tasks: roles/zsh/tasks/arch-linux.yml
+---
+- name: Include arch-linux tasks
+  ansible.builtin.include_tasks: arch-linux.yml
   when: ansible_facts.os_family == "Archlinux"
   tags:
     - dotfiles
     - install
     - zsh
 
-- include_tasks: roles/zsh/tasks/debian.yml
+- name: Include debian tasks
+  ansible.builtin.include_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
   tags:
     - dotfiles
     - install
     - zsh
 
-- include_tasks: roles/zsh/tasks/macos.yml
+- name: Include macos tasks
+  ansible.builtin.include_tasks: macos.yml
   when: ansible_facts.os_family == "Darwin"
   tags:
     - dotfiles
@@ -31,7 +35,7 @@
     - zsh
 
 - name: Create config directory for starship
-  file:
+  ansible.builtin.file:
     path: "{{ dotfiles_user_home }}/.config"
     state: directory
     mode: "0755"
@@ -41,11 +45,11 @@
     - zsh
 
 - name: Symlink starship.toml
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/zsh/files/starship.toml"
     dest: "{{ dotfiles_user_home }}/.config/starship.toml"
     state: link
-    force: yes
+    force: true
   tags:
     - dotfiles
     - install
@@ -53,7 +57,7 @@
 
 # Catppuccin theme from https://github.com/catppuccin/zsh-fsh
 - name: Create fast-syntax-highlighting config directory
-  file:
+  ansible.builtin.file:
     path: "{{ dotfiles_user_home }}/.config/fsh"
     state: directory
     mode: "0755"
@@ -63,18 +67,18 @@
     - zsh
 
 - name: Symlink catppuccin fast-syntax-highlighting theme
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/zsh/files/fsh/{{ zsh_fsh_theme }}.ini"
     dest: "{{ dotfiles_user_home }}/.config/fsh/{{ zsh_fsh_theme }}.ini"
     state: link
-    force: yes
+    force: true
   tags:
     - dotfiles
     - install
     - zsh
 
 - name: Apply fast-syntax-highlighting theme
-  command:
+  ansible.builtin.command:
     argv:
       - zsh
       - -c
@@ -91,7 +95,7 @@
     - zsh
 
 - name: Create zsh completions directory
-  file:
+  ansible.builtin.file:
     path: "{{ zsh_completions_dir }}"
     state: directory
     mode: "0755"
@@ -102,7 +106,7 @@
     - zsh
 
 - name: Generate zsh completion scripts
-  command: "{{ item }} completion zsh"
+  ansible.builtin.command: "{{ item }} completion zsh"
   loop: "{{ zsh_completion_commands }}"
   register: zsh_completion_scripts
   changed_when: false
@@ -114,7 +118,7 @@
     - zsh
 
 - name: Write zsh completion files
-  copy:
+  ansible.builtin.copy:
     content: "{{ item.stdout }}\n"
     dest: "{{ zsh_completions_dir }}/_{{ item.item }}"
     mode: "0644"
@@ -129,11 +133,11 @@
     - zsh
 
 - name: Symlink .zshrc
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/zsh/files/zshrc"
     dest: "{{ dotfiles_user_home }}/.zshrc"
     state: link
-    force: yes
+    force: true
   tags:
     - dotfiles
     - install

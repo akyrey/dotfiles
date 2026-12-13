@@ -1,3 +1,4 @@
+---
 - name: Set up local Linux / Mac machine
   hosts: local
   pre_tasks:
@@ -13,6 +14,8 @@
         - always
 
     - name: Remember the machine profile for later runs
+      tags:
+        - always
       block:
         - name: Create the dotfiles config directory
           ansible.builtin.file:
@@ -24,8 +27,6 @@
             content: "{{ dotfiles_profile }}\n"
             dest: "{{ dotfiles_profile_file }}"
             mode: "0644"
-      tags:
-        - always
 
   # Order matters: each group relies on the tools installed by the ones above.
   roles:
@@ -33,7 +34,12 @@
     - role: xcode-clt
       tags:
         - xcode-clt
-    - role: homebrew
+    # Installs Homebrew itself; each role installs its own packages
+    - role: geerlingguy.mac.homebrew
+      when: ansible_facts.os_family == "Darwin"
+      vars:
+        # Match the official installer, which gives the prefix to group admin
+        homebrew_group: admin
       tags:
         - homebrew
     # Linux only: distro packages, docker service, GNOME extensions, fonts

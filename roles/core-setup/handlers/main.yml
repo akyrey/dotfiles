@@ -1,0 +1,19 @@
+---
+- name: Restart docker
+  become: true
+  ansible.builtin.service:
+    name: docker
+    state: restarted
+
+- name: Install Layan cursor
+  become: true
+  ansible.builtin.command:
+    cmd: ./install.sh
+    chdir: "{{ dotfiles_user_home }}/.layan-cursor"
+  changed_when: true
+
+- name: Install CaskaydiaCove Nerd Font
+  ansible.builtin.command:
+    cmd: ./install.sh CascadiaCode
+    chdir: "{{ dotfiles_user_home }}/.nerd-fonts"
+  changed_when: true

@@ -1,5 +1,6 @@
+---
 - name: Symlink kde plasma themes folder
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/kde/files/theme/plasma"
     dest: "{{ dotfiles_user_home }}/.local/share/plasma"
     state: link
@@ -8,7 +9,7 @@
     - kde
 
 - name: Symlink kde plasma wallpapers folder
-  file:
+  ansible.builtin.file:
     src: "{{ dotfiles_home }}/roles/kde/files/theme/wallpapers"
     dest: "{{ dotfiles_user_home }}/.local/share/wallpapers"
     state: link
@@ -17,14 +18,14 @@
     - kde
 
 - name: Find all files in kde/files/config
-  find:
+  ansible.builtin.find:
     paths: "{{ dotfiles_home }}/roles/kde/files/config"
-  register: find
+  register: kde_config_files
 
 - name: Check existing kde config files
-  stat:
+  ansible.builtin.stat:
     path: "{{ dotfiles_user_home }}/.config/{{ item.path | basename }}"
-  loop: "{{ find.files }}"
+  loop: "{{ kde_config_files.files }}"
   loop_control:
     label: "{{ item.path | basename }}"
   register: kde_existing_configs
@@ -35,11 +36,12 @@
 # Only real files: once a config is our symlink, moving it would overwrite
 # the original backup.
 - name: Back up kde config files that will be replaced by symlinks
-  command:
+  ansible.builtin.command:
     argv:
       - mv
       - "{{ item.stat.path }}"
       - "{{ item.stat.path }}.bak"
+  changed_when: true
   loop: "{{ kde_existing_configs.results }}"
   loop_control:
     label: "{{ item.stat.path | default(item.item.path | basename) }}"
@@ -49,12 +51,11 @@
     - kde
 
 - name: Create symlinks to kde config
-  file:
+  ansible.builtin.file:
     src: "{{ item.path }}"
     path: "{{ dotfiles_user_home }}/.config/{{ item.path | basename }}"
     state: link
-  with_items: "{{ find.files }}"
+  with_items: "{{ kde_config_files.files }}"
   tags:
     - install
     - kde
-

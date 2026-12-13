@@ -1,6 +1,7 @@
+---
 - name: Install zsh with apt
   become: true
-  apt:
+  ansible.builtin.apt:
     name:
       - zsh
       - starship

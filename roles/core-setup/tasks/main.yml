@@ -1,36 +1,41 @@
-- include_tasks: roles/core-setup/tasks/arch-linux.yml
+---
+- name: Include arch-linux tasks
+  ansible.builtin.include_tasks: arch-linux.yml
   when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - core
 
-- include_tasks: roles/core-setup/tasks/debian.yml
+- name: Include debian tasks
+  ansible.builtin.include_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - core
+    - update
     - lazygit
     - lazydocker
 
 - name: Copy run-or-raise shortcuts
-  block:
-    - name: Create config directory if it doesn't exist
-      file:
-        dest: "{{ dotfiles_user_home }}/.config/run-or-raise/"
-        state: directory
-    - name: Create symlink to shortcuts file
-      file:
-        src: "{{ dotfiles_home }}/roles/core-setup/files/ror-shortcuts.conf"
-        dest: "{{ dotfiles_user_home }}/.config/run-or-raise/shortcuts.conf"
-        state: link
   tags:
     - install
     - core
+  block:
+    - name: Create config directory if it doesn't exist
+      ansible.builtin.file:
+        dest: "{{ dotfiles_user_home }}/.config/run-or-raise/"
+        state: directory
+        mode: "0755"
+    - name: Create symlink to shortcuts file
+      ansible.builtin.file:
+        src: "{{ dotfiles_home }}/roles/core-setup/files/ror-shortcuts.conf"
+        dest: "{{ dotfiles_user_home }}/.config/run-or-raise/shortcuts.conf"
+        state: link
 
 - name: Enable services
   become: true
   ansible.builtin.systemd:
-    enabled: yes
+    enabled: true
     name: docker
     state: started
   tags:
@@ -40,9 +45,9 @@
 - name: Add user to new groups
   become: true
   ansible.builtin.user:
-    append: yes
+    append: true
     groups: docker
-    name: "{{ ansible_facts.env['USER'] }}"
+    name: "{{ ansible_facts.user_id }}"
   tags:
     - install
     - core
@@ -52,24 +57,18 @@
   ansible.builtin.template:
     dest: "/etc/docker/daemon.json"
     src: "daemon.json"
-  notify: restart_docker
+    mode: "0644"
+  notify: Restart docker
   tags:
     - install
     - core
 
-- name: Fonts install
-  block:
-    - name: Clone Nerd Fonts repo
-      git:
-        repo: https://github.com/ryanoasis/nerd-fonts.git
-        depth: 1
-        dest: "{{ dotfiles_user_home }}/.nerd-fonts"
-      register: nerd_fonts_repo_clone
-    - name: Install Caskaydia Cove Nerd Font
-      when: nerd_fonts_repo_clone.changed
-      ansible.builtin.shell: ./install.sh CascadiaCode
-      args:
-        chdir: "{{ dotfiles_user_home }}/.nerd-fonts"
+- name: Clone the Nerd Fonts repository
+  ansible.builtin.git:
+    repo: https://github.com/ryanoasis/nerd-fonts.git
+    depth: 1
+    dest: "{{ dotfiles_user_home }}/.nerd-fonts"
+  notify: Install CaskaydiaCove Nerd Font
   tags:
     - install
     - update

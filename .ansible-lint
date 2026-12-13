@@ -1,0 +1,13 @@
+---
+# ansible-lint configuration (https://docs.ansible.com/projects/lint/)
+exclude_paths:
+  - .github/
+  # Dotfiles shipped as-is (some vaulted), not Ansible content
+  - roles/*/files/
+
+skip_list:
+  # Role names are also tags (bin/bootstrap.sh core-setup): renaming them to
+  # snake_case would change the command line for no gain
+  - role-name
+  # Plugin managers and tools are cloned on purpose at their latest commit
+  - latest[git]
