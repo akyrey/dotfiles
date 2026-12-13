@@ -21,9 +21,29 @@
     paths: "{{ dotfiles_home }}/roles/kde/files/config"
   register: find
 
-- name: Backup kde/files/config files that will be overwritten
-  shell: "mv {{ dotfiles_user_home }}/.config/{{ item.path | basename }} {{ dotfiles_user_home }}/.config/{{ item.path | basename }}.bak"
-  with_items: "{{ find.files }}"
+- name: Check existing kde config files
+  stat:
+    path: "{{ dotfiles_user_home }}/.config/{{ item.path | basename }}"
+  loop: "{{ find.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  register: kde_existing_configs
+  tags:
+    - install
+    - kde
+
+# Only real files: once a config is our symlink, moving it would overwrite
+# the original backup.
+- name: Back up kde config files that will be replaced by symlinks
+  command:
+    argv:
+      - mv
+      - "{{ item.stat.path }}"
+      - "{{ item.stat.path }}.bak"
+  loop: "{{ kde_existing_configs.results }}"
+  loop_control:
+    label: "{{ item.stat.path | default(item.item.path | basename) }}"
+  when: item.stat.exists and not item.stat.islnk
   tags:
     - install
     - kde
