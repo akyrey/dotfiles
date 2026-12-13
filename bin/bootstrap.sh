@@ -8,7 +8,11 @@
 # Environment:
 #   DOTFILES_VENV     Virtualenv holding Ansible (default: ~/.local/share/dotfiles/venv)
 #   DOTFILES_UPGRADE  Set to 1 to upgrade ansible-core and the collections
-#   DOTFILES_PROFILE  Machine profile used by the roles (see group_vars/local)
+#   DOTFILES_PROFILE  Machine profile: personal or work. Required on the first
+#                     run, remembered afterwards (see group_vars/local)
+#
+# Vaulted files share one password, read from the OS keyring by
+# bin/vault-keyring-client.sh (prompted for and saved on first use).
 set -euo pipefail
 
 readonly PYTHON_VERSION="3.13"
@@ -68,36 +72,6 @@ ensure_ansible() {
     -r "$DOTFILES_DIR/requirements.yml" "${galaxy_flags[@]+"${galaxy_flags[@]}"}"
 }
 
-# True when the requested tags select the given tag (or everything).
-tags_include() {
-  local wanted="$1" tag
-  for tag in "${TAGS[@]}"; do
-    [[ "$tag" == "all" || "$tag" == "$wanted" ]] && return 0
-  done
-  return 1
-}
-
-vault_args() {
-  # tag -> vault id of the encrypted files that tag deploys
-  local -a vaults=(
-    "k8s:k8s"
-    "ssh:ssh"
-    "euronovate:ssh"
-    "skiperformance:ssh"
-    "skiperformance-stage:ssh"
-    "wakatime:wakatime"
-  )
-  local entry id
-  local -a seen=()
-  for entry in "${vaults[@]}"; do
-    id="${entry#*:}"
-    tags_include "${entry%%:*}" || continue
-    [[ " ${seen[*]-} " == *" $id "* ]] && continue
-    seen+=("$id")
-    printf '%s\n' "--vault-id" "$id@prompt"
-  done
-}
-
 main() {
   if (($# == 0)); then
     TAGS=(all)
@@ -114,11 +88,9 @@ main() {
     --ask-become-pass
     --tags "$(IFS=,; echo "${TAGS[*]}")"
   )
-  local arg
-  while IFS= read -r arg; do
-    cmd+=("$arg")
-  done < <(vault_args)
 
+  # ansible.cfg resolves the vault client script relative to the repo root
+  cd "$DOTFILES_DIR"
   export ANSIBLE_CONFIG="$DOTFILES_DIR/ansible.cfg"
   log "Running: ${cmd[*]}"
   "${cmd[@]}"
