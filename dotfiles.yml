@@ -71,7 +71,10 @@
       tags:
         - ideavim
 
-    # 4. Desktop
+    # 4. Terminal and desktop
+    - role: ghostty
+      tags:
+        - ghostty
     - role: hammerspoon
       tags:
         - hammerspoon
