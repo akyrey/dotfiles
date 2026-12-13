@@ -1,0 +1,13 @@
+# Hammerspoon 2 (JavaScript rewrite of Hammerspoon). There is no Homebrew cask
+# yet, so the role installs this release from GitHub on first run; after that
+# the app keeps itself up to date (Sparkle), so the pin only matters once.
+hammerspoon_version: "1.0.0-beta.9"
+hammerspoon_release_url: "https://github.com/Hammerspoon/Hammerspoon2/releases/download/{{ hammerspoon_version }}/Hammerspoon-2-{{ hammerspoon_version }}.zip"
+hammerspoon_release_sha256: 593055f7fd041869702657dae3545c96b03be86828dd8dcdfd2fba8b38f3169c
+hammerspoon_app: "/Applications/Hammerspoon 2.app"
+
+# The app's default config location: onboarding offers it, so nothing to set
+hammerspoon_config_dir: "{{ dotfiles_user_home }}/.config/Hammerspoon2"
+hammerspoon_config_files:
+  - init.js
+  - window_navigation.js
