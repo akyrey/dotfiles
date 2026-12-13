@@ -4,7 +4,7 @@
 #    ~/.dotfiles on  main  2  1 via  v22.3.0     1 took  5s  14:40:12
 #   ❯
 # Folder, git, language and the time the last command finished (prompt render time).
-# Macchiato matches kitty, wezterm and tmux. Change the flavour via `palette` (mocha, macchiato, frappe, latte).
+# Macchiato matches tmux. Change the flavour via `palette` (mocha, macchiato, frappe, latte).
 palette = "catppuccin_macchiato"
 add_newline = true
 command_timeout = 500
