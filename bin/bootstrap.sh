@@ -12,7 +12,8 @@
 set -euo pipefail
 
 readonly PYTHON_VERSION="3.13"
-readonly DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+readonly DOTFILES_DIR
 readonly VENV_DIR="${DOTFILES_VENV:-${XDG_DATA_HOME:-$HOME/.local/share}/dotfiles/venv}"
 readonly UV_BIN_DIR="$HOME/.local/bin"
 
