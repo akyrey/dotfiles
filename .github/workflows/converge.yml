@@ -1,0 +1,34 @@
+name: Converge
+
+# Runs the playbook for real in fresh Linux containers, twice: the first run
+# must succeed and the second must change nothing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: ${{ matrix.image }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:24.04", "archlinux:latest"]
+    container:
+      image: ${{ matrix.image }}
+    steps:
+      # The archlinux image has no git or tar for checkout to use
+      - name: Install checkout prerequisites (Arch)
+        if: startsWith(matrix.image, 'archlinux')
+        run: pacman -Sy --noconfirm --needed git tar
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: dotfiles
+      - name: Move the repo where the script expects it
+        run: mv "$GITHUB_WORKSPACE/dotfiles" /dotfiles && chmod -R a+rX /dotfiles
+      - name: Converge
+        run: /dotfiles/ci/converge.sh

@@ -90,7 +90,7 @@ The `/etc/hosts` file is missing current hostname. Retrieve it using `hostname` 
 ## Linting
 
 CI runs [ansible-lint](https://docs.ansible.com/projects/lint/) (configured in
-`.ansible-lint`) and `shellcheck bin/*.sh` on every pull request. Locally:
+`.ansible-lint`) and `shellcheck bin/*.sh ci/*.sh` on every pull request. Locally:
 
 > `$ uvx --from ansible-lint ansible-lint`
-> `$ shellcheck bin/*.sh`
+> `$ shellcheck bin/*.sh ci/*.sh`

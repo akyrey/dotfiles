@@ -1,5 +1,6 @@
 ---
 - name: Install zsh with pacman
+  become: true
   community.general.pacman:
     name:
       - zsh
