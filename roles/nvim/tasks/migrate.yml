@@ -1,0 +1,44 @@
+# One-off cleanup of the old root build: it left root-owned files in the
+# source checkout and installed into /usr/local. Each step only runs (and
+# only asks for sudo) when there is something to fix.
+
+- name: Find root-owned files in the nvim source checkout
+  ansible.builtin.command:
+    argv: [find, "{{ nvim_src_dir }}", -user, root, -print, -quit]
+  register: nvim_root_owned
+  changed_when: false
+  failed_when: false
+
+- name: Give the nvim source checkout back to the login user
+  become: true
+  ansible.builtin.file:
+    path: "{{ nvim_src_dir }}"
+    owner: "{{ ansible_facts.user_id }}"
+    group: "{{ ansible_facts.user_gid }}"
+    recurse: true
+  when: nvim_root_owned.stdout | length > 0
+
+- name: Check for the old root install of nvim
+  ansible.builtin.stat:
+    path: "{{ nvim_legacy_prefix }}/{{ item }}"
+  loop:
+    - bin/nvim
+    - share/nvim
+    - lib/nvim
+  register: nvim_legacy_paths
+
+# Only paths owned by root, or the old symlink into the build folder: on Intel
+# Macs /usr/local is the Homebrew prefix, whose files belong to the user.
+- name: Remove the old root install of nvim
+  become: true
+  ansible.builtin.file:
+    path: "{{ item.stat.path }}"
+    state: absent
+  loop: "{{ nvim_legacy_paths.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: >-
+    item.stat.exists and (
+      item.stat.pw_name == 'root'
+      or (item.stat.islnk and item.stat.lnk_source.startswith(nvim_src_dir ~ '/'))
+    )

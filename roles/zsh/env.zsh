@@ -1,8 +1,8 @@
 export ENV=development
 export TERM=xterm-256color
 export SHELL=zsh
-export EDITOR="/usr/local/bin/nvim"
-export VISUAL="/usr/local/bin/nvim"
+export EDITOR="nvim"
+export VISUAL="nvim"
 # export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 # Bitwarden SSH agent: the App Store build on macOS keeps its socket in the app container
 for bitwarden_sock in \
