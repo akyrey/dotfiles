@@ -20,6 +20,15 @@
 # Debian/Ubuntu have no official package: install it manually there
 # (https://ghostty.org/docs/install/binary). The config is still linked.
 
+- name: Install CaskaydiaCove Nerd Font on macOS
+  community.general.homebrew_cask:
+    name: font-caskaydia-cove-nerd-font
+    state: present
+  when: ansible_facts.os_family == "Darwin"
+  tags:
+    - install
+    - ghostty
+
 - name: Create Ghostty config directory
   file:
     path: "{{ dotfiles_user_home }}/.config/ghostty"
