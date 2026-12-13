@@ -13,7 +13,7 @@
   assert:
     that: dotfiles_profile in ai_ecc_profile_skills
     fail_msg: >-
-      Unknown DOTFILES_PROFILE '{{ dotfiles_profile }}'; expected one of
+      Unknown machine profile '{{ dotfiles_profile }}'; expected one of
       {{ ai_ecc_profile_skills.keys() | join(', ') }}
     quiet: true
   tags:

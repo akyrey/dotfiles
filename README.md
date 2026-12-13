@@ -10,11 +10,14 @@ Run the bootstrap script, optionally passing one or more tags.
 > `$ ./bin/bootstrap.sh [tag ...]`
 > If no tag is given, all roles are performed.
 
-On the first run, set the machine profile (`personal` or `work`):
+On the first run the script asks for the machine profile (`personal` or `work`)
+and saves it to `~/.config/dotfiles/profile`, so later runs don't ask again.
+Pass it explicitly to skip the prompt or to switch a machine to the other profile:
 
-> `$ DOTFILES_PROFILE=personal ./bin/bootstrap.sh`
+> `$ ./bin/bootstrap.sh --profile work [tag ...]`
 
-It is saved to `~/.config/dotfiles/profile`, so later runs don't need it.
+`DOTFILES_PROFILE=work` works too; `--profile` wins over it, and both win over
+the saved file.
 
 The bootstrap script:
 

@@ -86,7 +86,7 @@ ai_skill_repos:
 # ECC skills, agents, commands and rules
 # =============================================================================
 # Each list is the common entries plus the ones for the machine's profile
-# (dotfiles_profile, set per machine via the DOTFILES_PROFILE env var).
+# (dotfiles_profile, set per machine: see bin/bootstrap.sh --profile).
 
 ai_ecc_skills:
   # Languages and frameworks

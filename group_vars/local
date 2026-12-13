@@ -1,9 +1,10 @@
 dotfiles_user_home: "{{ '~' | expanduser }}"
 dotfiles_home: "{{ dotfiles_user_home }}/.dotfiles"
 
-# Machine profile: personal or work. Required: pass DOTFILES_PROFILE on the
-# first run (e.g. `DOTFILES_PROFILE=personal bin/bootstrap.sh`); the playbook
+# Machine profile: personal or work. bin/bootstrap.sh asks for it on the first
+# run (or takes --profile) and passes it as DOTFILES_PROFILE; the playbook
 # saves it to dotfiles_profile_file so later runs pick it up automatically.
+# bin/bootstrap.sh keeps its own copy of the list and the file path.
 dotfiles_profiles:
   - personal
   - work

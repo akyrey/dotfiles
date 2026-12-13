@@ -5,9 +5,9 @@
       ansible.builtin.assert:
         that: dotfiles_profile in dotfiles_profiles
         fail_msg: >-
-          Machine profile is '{{ dotfiles_profile }}'. Set DOTFILES_PROFILE to
-          one of {{ dotfiles_profiles | join(', ') }} on the first run, e.g.
-          `DOTFILES_PROFILE=personal bin/bootstrap.sh`.
+          Machine profile is '{{ dotfiles_profile }}'; expected one of
+          {{ dotfiles_profiles | join(', ') }}. Run `bin/bootstrap.sh` (it asks)
+          or `bin/bootstrap.sh --profile personal`.
         quiet: true
       tags:
         - always
