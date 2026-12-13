@@ -1,0 +1,149 @@
+---
+# Claude Code: the CLI, ~/.claude/settings.json, the global CLAUDE.md and the
+# status line. Skills, agents, commands and rules are linked by roles/ai.
+# Decisions behind these defaults: roles/claude/DECISIONS.md
+
+claude_dir: "{{ dotfiles_user_home }}/.claude"
+claude_bin: "{{ dotfiles_user_home }}/.local/bin/claude"
+# Native installer: installs into ~/.local/bin and keeps Claude Code updated
+claude_install_url: https://claude.ai/install.sh
+
+# Folders holding project checkouts. The OS sandbox hides .env files below
+# them from shell commands (the built-in file tools are covered everywhere).
+claude_project_roots:
+  - "~/personal"
+  - "~/work"
+
+# =============================================================================
+# Secrets Claude must not read
+# =============================================================================
+# Files and folders under the home directory. Denied to the built-in file
+# tools (Read, Edit, Write, Grep, Glob) and, through the sandbox, to shell
+# commands.
+claude_secret_home_paths:
+  - "~/.ssh"
+  - "~/.gnupg"
+  - "~/.aws"
+  - "~/.kube"
+  - "~/.password-store"
+  - "~/.docker/config.json"
+  - "~/.netrc"
+  - "~/.npmrc"
+  - "~/.pypirc"
+  - "~/.git-credentials"
+  - "~/.claude/.credentials.json"
+
+# Only denied to the built-in file tools: shell commands such as gh still need
+# them (gh reads its hosts file to know who is logged in).
+claude_secret_tool_only_home_paths:
+  - "~/.config/gh/hosts.yml"
+
+# File names denied anywhere on disk to the built-in file tools.
+# .env.* also covers .env.example: see DECISIONS.md.
+claude_secret_file_patterns:
+  - ".env"
+  - ".env.*"
+  - ".envrc"
+  - "*.pem"
+  - "*.key"
+  - "*.p8"
+  - "*.p12"
+  - "*.pfx"
+  - "*.jks"
+  - "*.keystore"
+  - ".vault_pass*"
+  - "credentials.json"
+  # Composer credentials for private packages
+  - "auth.json"
+
+# Extra secrets per machine profile, under the home directory (globs allowed)
+claude_profile_secret_home_paths:
+  personal:
+    # App signing keys and certificates
+    - "~/*-signing"
+  work: []
+
+claude_secret_home_paths_all: >-
+  {{ claude_secret_home_paths + claude_profile_secret_home_paths[dotfiles_profile] }}
+
+# =============================================================================
+# settings.json
+# =============================================================================
+# The file stays writable: Claude Code and /config edit it. Each run merges
+#   claude_settings_defaults  only for keys the file doesn't set yet
+#   claude_settings_enforced  always wins; its lists are added to existing ones
+# so interactive changes survive and the security settings can't drift.
+
+claude_settings_defaults:
+  theme: dark
+  tui: fullscreen
+
+claude_permission_deny: >-
+  {{
+    (claude_secret_home_paths_all + claude_secret_tool_only_home_paths)
+      | map('regex_replace', '^(.*)$', 'Read(\1)') | list
+    + (claude_secret_home_paths_all + claude_secret_tool_only_home_paths)
+      | map('regex_replace', '^(.*)$', 'Read(\1/**)') | list
+    + claude_secret_file_patterns | map('regex_replace', '^(.*)$', 'Read(//**/\1)') | list
+  }}
+
+claude_sandbox_deny_read: >-
+  {{
+    claude_secret_home_paths_all
+    + claude_project_roots | product(['/**/.env', '/**/.env.*', '/**/.envrc']) | map('join') | list
+  }}
+
+claude_settings_common:
+  $schema: https://json.schemastore.org/claude-code-settings.json
+  statusLine:
+    type: command
+    command: bash ~/.claude/statusline-command.sh
+  # No Co-Authored-By trailer on commits
+  attribution:
+    commit: ""
+  # Project .mcp.json servers need approving one by one
+  enableAllProjectMcpServers: false
+  permissions:
+    deny: "{{ claude_permission_deny }}"
+    # Write/Edit/NotebookEdit refuse paths outside the working directories
+    blockWritesOutsideWorkingDirectories: true
+  sandbox:
+    enabled: true
+    filesystem:
+      denyRead: "{{ claude_sandbox_deny_read }}"
+    credentials:
+      envVars:
+        - { name: GITHUB_TOKEN, mode: deny }
+        - { name: GH_TOKEN, mode: deny }
+        - { name: AWS_ACCESS_KEY_ID, mode: deny }
+        - { name: AWS_SECRET_ACCESS_KEY, mode: deny }
+        - { name: AWS_SESSION_TOKEN, mode: deny }
+        - { name: NPM_TOKEN, mode: deny }
+        - { name: ANTHROPIC_API_KEY, mode: deny }
+        - { name: OPENAI_API_KEY, mode: deny }
+    network:
+      # Allowed without a prompt; other hosts ask first
+      allowedDomains:
+        - github.com
+        - "*.github.com"
+        - "*.githubusercontent.com"
+        - registry.npmjs.org
+        - proxy.golang.org
+        - sum.golang.org
+        - pypi.org
+        - files.pythonhosted.org
+        - crates.io
+        - "*.crates.io"
+        - packagist.org
+        - repo.packagist.org
+
+# Per machine profile, merged over claude_settings_common
+claude_settings_profile:
+  personal: {}
+  work: {}
+
+claude_settings_enforced: >-
+  {{
+    claude_settings_common
+    | combine(claude_settings_profile[dotfiles_profile], recursive=true, list_merge='append_rp')
+  }}

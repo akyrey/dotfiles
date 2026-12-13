@@ -96,6 +96,21 @@ The `/etc/hosts` file is missing current hostname. Retrieve it using `hostname` 
 `macos` role applies: Dock, Finder, keyboard repeat, appearance. Add entries
 there; `defaults read DOMAIN KEY` shows a setting's current value.
 
+## Claude Code
+
+The `claude` role installs Claude Code, keeps `~/.claude/settings.json` in
+line with `roles/claude/defaults/main.yml`, writes `~/.claude/CLAUDE.md` and
+links the status line. Skills, agents and rules come from the `ai` role.
+
+Settings you change in Claude Code (`/config`) are kept. The security settings
+are re-applied on every run:
+- Claude's file tools can't read secrets: `.env*`, keys and certificates,
+  `~/.ssh`, `~/.aws` and similar.
+- Shell commands run in Claude Code's sandbox, which hides the same files.
+
+The reasoning, and what to change for a different trade-off, is in
+`roles/claude/DECISIONS.md`.
+
 ## Linting
 
 CI runs [ansible-lint](https://docs.ansible.com/projects/lint/) (configured in
