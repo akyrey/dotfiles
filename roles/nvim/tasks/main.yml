@@ -1,81 +1,85 @@
-- include_tasks: roles/nvim/tasks/debian.yml
+- include_tasks: debian.yml
   when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - nvim
 
-- include_tasks: roles/nvim/tasks/arch-linux.yml
+- include_tasks: arch-linux.yml
   when: ansible_facts.os_family == "Archlinux"
   tags:
     - install
     - nvim
 
-- include_tasks: roles/nvim/tasks/macos.yml
+- include_tasks: macos.yml
   when: ansible_facts.os_family == "Darwin"
   tags:
     - install
     - nvim
 
+- import_tasks: migrate.yml
+  tags:
+    - install
+    - update
+    - nvim
+
 - name: Clone nvim repository
-  git:
-    repo: https://github.com/neovim/neovim.git
-    dest: "{{ dotfiles_user_home }}/.neovim"
-    version: tags/nightly
-    force: yes
+  ansible.builtin.git:
+    repo: "{{ nvim_repo }}"
+    dest: "{{ nvim_src_dir }}"
+    version: "{{ nvim_version }}"
+    force: true
+  register: nvim_source
   tags:
     - install
     - update
     - nvim
 
-- name: Check if ~/.neovim/build folder already exists
-  stat:
-    path: "{{ dotfiles_user_home }}/.neovim/build"
-  register: nvim_build_folder
+- name: Read the commit of the installed nvim build
+  ansible.builtin.slurp:
+    src: "{{ nvim_build_stamp }}"
+  register: nvim_stamp
+  failed_when: false
   tags:
     - install
     - update
     - nvim
 
-- name: Remove current nvim build folder
-  become: true
-  when: nvim_build_folder.stat.exists
-  file:
-    path: "{{ dotfiles_user_home }}/.neovim/build"
-    state: absent
+- name: Build and install nvim into {{ nvim_prefix }}
+  vars:
+    nvim_built_commit: "{{ (nvim_stamp.content | default('') | b64decode).strip() }}"
+  when: >-
+    nvim_force_build | bool
+    or nvim_built_commit != nvim_source.after
+    or not (nvim_bin is file)
+  environment:
+    # zig may live in nvim_prefix/bin (Debian), not yet on PATH on a new machine
+    PATH: "{{ nvim_prefix }}/bin:{{ ansible_facts.env.PATH }}"
+    # The bundled libghostty-vt reads its version from git and aborts when it
+    # finds the Neovim checkout's "nightly" tag: keep git inside .deps
+    GIT_CEILING_DIRECTORIES: "{{ nvim_src_dir }}/.deps"
+  block:
+    # The install prefix is cached by CMake, so start from a fresh build folder
+    - name: Remove the previous nvim build folder
+      ansible.builtin.file:
+        path: "{{ nvim_src_dir }}/build"
+        state: absent
+
+    - name: Build and install nvim
+      community.general.make:
+        chdir: "{{ nvim_src_dir }}"
+        target: install
+        params:
+          CMAKE_BUILD_TYPE: Release
+          CMAKE_INSTALL_PREFIX: "{{ nvim_prefix }}"
+
+    - name: Record the commit of the installed nvim build
+      ansible.builtin.copy:
+        content: "{{ nvim_source.after }}\n"
+        dest: "{{ nvim_build_stamp }}"
+        mode: "0644"
   tags:
     - install
     - update
-    - nvim
-
-- name: Build nvim in build/bin folder
-  become: true
-  community.general.make:
-    chdir: "{{ dotfiles_user_home }}/.neovim"
-    target: install
-    params:
-      CMAKE_BUILD_TYPE: Release
-  tags:
-    - install
-    - update
-    - nvim
-
-- name: Check if link to /usr/local/bin/nvim folder already exists
-  stat:
-    path: /usr/local/bin/nvim
-  register: nvim_folder
-  tags:
-    - install
-    - nvim
-
-- name: Symlink neovim files
-  become: true
-  when: not nvim_folder.stat.exists
-  file:
-    src: "{{ dotfiles_user_home }}/.neovim/build/bin/nvim"
-    dest: "/usr/local/bin/nvim"
-    state: link
-  tags:
-    - install
     - nvim
 
 - name: Check if link to ~/.config/nvim folder already exists

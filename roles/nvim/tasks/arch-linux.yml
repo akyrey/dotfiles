@@ -9,4 +9,5 @@
       - tree-sitter
       - curl
       - ripgrep
+      - zig
     state: present
