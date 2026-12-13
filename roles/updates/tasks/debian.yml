@@ -13,3 +13,40 @@
     argv: [flatpak, update, --noninteractive]
   register: updates_flatpak
   changed_when: "'app/' in updates_flatpak.stdout"
+
+# Repository keys expire (Spotify rotates its key yearly); apt then refuses
+# the repository. Warn ahead of time so signed_by can be updated in
+# roles/core-setup/tasks/debian.yml.
+- name: Find apt repository signing keys
+  ansible.builtin.find:
+    paths: /etc/apt/keyrings
+    patterns: ["*.asc", "*.gpg"]
+  register: updates_apt_keys
+
+- name: Read apt signing key expiry dates
+  ansible.builtin.command:
+    argv: [gpg, --show-keys, --with-colons, "{{ item.path }}"]
+  loop: "{{ updates_apt_keys.files }}"
+  loop_control:
+    label: "{{ item.path | basename }}"
+  register: updates_apt_key_info
+  changed_when: false
+  failed_when: false
+  check_mode: false
+
+- name: Warn about apt signing keys that expire soon
+  ansible.builtin.debug:
+    msg: >-
+      {{ item.item.path | basename }} expires on
+      {{ '%Y-%m-%d' | strftime(updates_key_expiry | int) }}: update its signed_by
+      URL in roles/core-setup/tasks/debian.yml
+  loop: "{{ updates_apt_key_info.results }}"
+  loop_control:
+    label: "{{ item.item.path | basename }}"
+  vars:
+    # Field 7 of the primary key ("pub") line is its expiry, in epoch seconds
+    updates_key_expiry: >-
+      {{ (item.stdout_lines | select('match', '^pub:') | first | default('')).split(':')[6] | default('') }}
+  when:
+    - updates_key_expiry | length > 0
+    - (updates_key_expiry | int) < (now(utc=true).timestamp() | int) + (updates_apt_key_warning_days | int) * 86400
