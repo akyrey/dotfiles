@@ -1,0 +1,40 @@
+- name: Install Ghostty on macOS
+  community.general.homebrew_cask:
+    name: ghostty
+    state: present
+  when: ansible_os_family == "Darwin"
+  tags:
+    - install
+    - ghostty
+
+- name: Install Ghostty on Arch Linux
+  become: true
+  community.general.pacman:
+    name: ghostty
+    state: present
+  when: ansible_os_family == "Archlinux"
+  tags:
+    - install
+    - ghostty
+
+# Debian/Ubuntu have no official package: install it manually there
+# (https://ghostty.org/docs/install/binary). The config is still linked.
+
+- name: Create Ghostty config directory
+  file:
+    path: "{{ dotfiles_user_home }}/.config/ghostty"
+    state: directory
+    mode: "0755"
+  tags:
+    - install
+    - ghostty
+
+- name: Symlink Ghostty config
+  file:
+    src: "{{ role_path }}/files/config"
+    dest: "{{ dotfiles_user_home }}/.config/ghostty/config"
+    state: link
+    force: true
+  tags:
+    - install
+    - ghostty

@@ -1,0 +1,7 @@
+# Ghostty configuration, managed by the dotfiles ghostty role.
+# Symlinked to ~/.config/ghostty/config (read on macOS and Linux).
+#
+# Only set options that differ from the defaults:
+#   ghostty +show-config --default --docs   all options and their defaults
+#   ghostty +validate-config                check this file
+#   https://ghostty.org/docs/config
