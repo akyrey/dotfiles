@@ -29,6 +29,32 @@ The bootstrap script:
 
 Set `DOTFILES_UPGRADE=1` to upgrade `ansible-core` and the collections.
 
+## Updating
+
+> `$ ./bin/update.sh`
+
+Pulls this repo, updates uv, Ansible and its collections, then runs every task
+tagged `update`. A plain bootstrap installs and configures but never upgrades.
+
+- macOS: `brew upgrade` (formulae and casks; apps with their own updater keep
+  using it) and `mas upgrade`, then `brew cleanup`. Available macOS updates
+  are reported, not installed.
+- Linux: apt, pacman, AUR and Flatpak upgrades.
+- Everywhere: nvim nightly, zsh (antidote), tmux (TPM) and Neovim (lazy.nvim)
+  plugins, asdf plugins, Go language servers, AI skills, rustup if present.
+  Newer releases of the asdf tools in `roles/asdf/files/tool-versions` are
+  reported, not applied.
+
+Neovim plugin updates change `roles/nvim/files/lazy-lock.json`: commit it.
+
+## Apps (macOS)
+
+Apps and CLI tools that no role installs are listed in
+`roles/apps/files/Brewfile`, with per-profile sections. `bin/bootstrap.sh apps`
+installs them; apps already installed by hand are taken over by Homebrew
+(adopted when the version matches, otherwise replaced by the cask's version).
+App Store entries need you signed in to the App Store.
+
 ### Ansible vault
 
 All encrypted files share one vault password (vault id `dotfiles`), which

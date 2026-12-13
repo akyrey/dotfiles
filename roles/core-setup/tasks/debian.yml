@@ -151,27 +151,6 @@
     - core
     - lazygit
 
-- name: Update all packages to their latest version
-  become: true
-  ansible.builtin.apt:
-    name: "*"
-    state: latest # noqa: package-latest - this task exists to upgrade everything
-    update_cache: true
-  tags:
-    - update
-    - core
-    - apt
-
-- name: Update all Flatpak packages
-  when: ansible_facts.distribution == "Pop!_OS"
-  become: true
-  ansible.builtin.command: flatpak update --noninteractive
-  register: core_flatpak_update
-  changed_when: "'app/' in core_flatpak_update.stdout"
-  tags:
-    - update
-    - core
-
 - name: Install Google Chrome
   when: ansible_facts.architecture == "x86_64"
   become: true

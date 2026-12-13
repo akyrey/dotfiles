@@ -1,0 +1,5 @@
+# Upgrades system packages and apps (Homebrew, App Store, apt, pacman, AUR,
+# Flatpak). Only runs with the update tag (bin/update.sh). Plugin managers are
+# updated by the role that installs them (asdf, zsh, tmux, nvim).
+updates_brew: "{{ (ansible_facts.machine == 'arm64') | ternary('/opt/homebrew', '/usr/local') }}/bin/brew"
+updates_rustup: "{{ dotfiles_user_home }}/.cargo/bin/rustup"

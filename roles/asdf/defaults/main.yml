@@ -28,3 +28,9 @@ asdf_tools: >-
     lookup('ansible.builtin.file', asdf_tool_versions_file).splitlines()
     | map('trim') | reject('match', '^(#|$)') | map('split') | map('first') | list
   }}
+# Tool name -> pinned version, from the same file
+asdf_pinned: >-
+  {{
+    dict(lookup('ansible.builtin.file', asdf_tool_versions_file).splitlines()
+    | map('trim') | reject('match', '^(#|$)') | map('split') | map('batch', 2) | map('first') | list)
+  }}

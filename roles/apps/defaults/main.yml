@@ -1,0 +1,8 @@
+# Apps and tools for macOS, declared in a Brewfile (see files/Brewfile)
+apps_brewfile: "{{ role_path }}/files/Brewfile"
+apps_brew: "{{ (ansible_facts.machine == 'arm64') | ternary('/opt/homebrew', '/usr/local') }}/bin/brew"
+apps_cask_appdir: /Applications
+# Homebrew only passes HOMEBREW_* variables through to the Brewfile
+apps_brew_environment:
+  HOMEBREW_DOTFILES_PROFILE: "{{ dotfiles_profile }}"
+  HOMEBREW_NO_AUTO_UPDATE: "1"

@@ -88,6 +88,11 @@
       when: ansible_facts.system == "Linux"
       tags:
         - kde
+    # macOS apps and CLI tools from the Brewfile (casks, App Store, formulae)
+    - role: apps
+      when: ansible_facts.os_family == "Darwin"
+      tags:
+        - apps
 
     # 5. Cloud CLIs, credentials and integrations
     - role: aws
@@ -102,3 +107,10 @@
     - role: ai
       tags:
         - ai
+
+    # 6. Upgrades: only with the update tag (bin/update.sh), never on a
+    # plain bootstrap
+    - role: updates
+      tags:
+        - never
+        - update
