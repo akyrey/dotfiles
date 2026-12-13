@@ -13,8 +13,6 @@
     - install
     - core
     - update
-    - lazygit
-    - lazydocker
 
 - name: Copy run-or-raise shortcuts
   tags:

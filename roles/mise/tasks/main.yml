@@ -22,21 +22,29 @@
     - install
     - mise
 
-- name: Create mise config directory
+- name: Create mise config directories
   ansible.builtin.file:
-    path: "{{ mise_config_dest | dirname }}"
+    path: "{{ item }}"
     state: directory
     mode: "0755"
+  loop:
+    - "{{ mise_config_dest | dirname }}"
+    - "{{ mise_tools_dest | dirname }}"
   tags:
     - install
     - mise
 
-- name: Symlink global mise config
+- name: Symlink mise config files
   ansible.builtin.file:
-    src: "{{ mise_config_file }}"
-    dest: "{{ mise_config_dest }}"
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
     state: link
     force: true
+  loop:
+    - { src: "{{ mise_config_file }}", dest: "{{ mise_config_dest }}" }
+    - { src: "{{ mise_tools_file }}", dest: "{{ mise_tools_dest }}" }
+  loop_control:
+    label: "{{ item.dest }}"
   tags:
     - install
     - mise
@@ -86,9 +94,44 @@
         - never
         - update
 
-    # Versions are pinned in files/config.toml on purpose: report newer
+    # Command-line tools (files/tools.toml) follow their newest release; the
+    # new versions are written back to the file for review
+    - name: List the mise command-line tools
+      ansible.builtin.command:
+        cmd: "{{ mise_bin }} ls --current --json"
+        chdir: "{{ dotfiles_user_home }}"
+      register: mise_current
+      changed_when: false
+      check_mode: false
+      when: dotfiles_upgrading
+      tags:
+        - never
+        - update
+
+    - name: Upgrade mise command-line tools
+      vars:
+        mise_cli_tools: >-
+          {{
+            mise_current.stdout | from_json | dict2items
+            | selectattr('value.0.source.path', 'defined')
+            | selectattr('value.0.source.path', 'equalto', mise_tools_dest)
+            | map(attribute='key') | list
+          }}
+      ansible.builtin.command:
+        argv: "{{ [mise_bin, 'upgrade', '--bump'] + mise_cli_tools }}"
+        chdir: "{{ dotfiles_user_home }}"
+      register: mise_upgrade
+      changed_when: "'Upgraded' in (mise_upgrade.stdout ~ mise_upgrade.stderr)"
+      when:
+        - dotfiles_upgrading
+        - mise_cli_tools | length > 0
+      tags:
+        - never
+        - update
+
+    # Runtimes (files/config.toml) are pinned on purpose: report newer
     # releases instead of switching to them
-    - name: Find newer releases of mise tools
+    - name: Find newer releases of mise runtimes
       ansible.builtin.command:
         cmd: "{{ mise_bin }} outdated --bump --global --json"
         chdir: "{{ dotfiles_user_home }}"
@@ -100,12 +143,16 @@
         - never
         - update
 
-    - name: Report mise tools with a newer release
+    - name: Report mise runtimes with a newer release
       ansible.builtin.debug:
         msg: >-
           {{ item.key }} {{ item.value.requested }} → {{ item.value.latest }}:
           bump it with `mise use -g {{ item.key }}@{{ item.value.latest }}`
-      loop: "{{ mise_outdated.stdout | from_json | dict2items }}"
+      loop: >-
+        {{
+          mise_outdated.stdout | from_json | dict2items
+          | rejectattr('value.source.path', 'equalto', mise_tools_dest)
+        }}
       loop_control:
         label: "{{ item.key }}"
       when: dotfiles_upgrading

@@ -1,0 +1,10 @@
+# Command-line tools, linked to ~/.config/mise/conf.d/dotfiles-tools.toml by
+# the mise role. bin/update.sh moves each one to its newest release and
+# rewrites the version here: review and commit the change.
+[tools]
+starship = "1.28.0"
+lazygit = "0.68.0"
+lazydocker = "0.25.2"
+# Language servers used by roles/nvim (lsp/koseven_lsp.lua, lsp/laravel_lsp.lua)
+"go:github.com/akyrey/koseven-lsp/cmd/koseven-lsp" = "0.0.0-20261122200923-28a4995436e3"
+"go:github.com/akyrey/laravel-lsp/cmd/laravel-lsp" = "0.2.1"

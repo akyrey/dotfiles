@@ -57,8 +57,8 @@
     or nvim_built_commit != nvim_source.after
     or not (nvim_bin is file)
   environment:
-    # zig may live in nvim_prefix/bin (Debian), not yet on PATH on a new machine
-    PATH: "{{ nvim_prefix }}/bin:{{ ansible_facts.env.PATH }}"
+    # zig comes from mise, whose shims aren't on PATH yet on a new machine
+    PATH: "{{ nvim_mise_shims }}:{{ ansible_facts.env.PATH }}"
     # The bundled libghostty-vt reads its version from git and aborts when it
     # finds the Neovim checkout's "nightly" tag: keep git inside .deps
     GIT_CEILING_DIRECTORIES: "{{ nvim_src_dir }}/.deps"
@@ -120,25 +120,7 @@
     - nvim
 
 # --- Language servers written in Go -----------------------------------------
-# These are plain Go programs, not Neovim plugins. The old config listed them in
-# the lazy.nvim plugin spec, which cloned the repos but never built anything;
-# the binaries actually used came from $GOPATH/bin. Install them properly here.
-- name: Install akyrey Go language servers
-  ansible.builtin.command: "go install {{ item }}@latest"
-  loop:
-    - github.com/akyrey/koseven-lsp/cmd/koseven-lsp
-    - github.com/akyrey/laravel-lsp/cmd/laravel-lsp
-  environment:
-    GOBIN: "{{ dotfiles_user_home }}/go/bin"
-    # Go comes from mise, whose shims aren't on PATH yet on a new machine
-    PATH: >-
-      {{ lookup('ansible.builtin.env', 'MISE_DATA_DIR') or (dotfiles_user_home ~ '/.local/share/mise') }}/shims:{{
-      ansible_facts.env.PATH }}
-  changed_when: false
-  tags:
-    - install
-    - update
-    - nvim
+# koseven-lsp and laravel-lsp are installed by mise: roles/mise/files/tools.toml
 
 # --- Upgrades: only with the update tag (bin/update.sh) ---------------------
 # Updates roles/nvim/files/lazy-lock.json in the repo: review and commit it

@@ -1,15 +1,2 @@
 # Kubernetes minor version of the pkgs.k8s.io apt repository (Debian)
 core_kubernetes_apt_version: v1.31
-
-# Tools installed from their latest GitHub release into ~/.local/bin on Debian.
-# In asset, VERSION is the release without its leading "v" and ARCH is
-# x86_64 or arm64.
-core_github_binaries:
-  - name: lazygit
-    repo: jesseduffield/lazygit
-    asset: lazygit_VERSION_linux_ARCH.tar.gz
-  - name: lazydocker
-    repo: jesseduffield/lazydocker
-    asset: lazydocker_VERSION_Linux_ARCH.tar.gz
-core_github_binary_dir: "{{ dotfiles_user_home }}/.local/bin"
-core_github_arch: "{{ {'x86_64': 'x86_64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"

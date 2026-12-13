@@ -15,8 +15,6 @@
       - gimp
       - git
       - keychain
-      - lazydocker
-      - lazygit
       - linux-headers
       - noto-fonts
       - noto-fonts-emoji

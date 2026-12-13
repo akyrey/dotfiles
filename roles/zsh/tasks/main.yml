@@ -15,14 +15,6 @@
     - install
     - zsh
 
-- name: Include macos tasks
-  ansible.builtin.include_tasks: macos.yml
-  when: ansible_facts.os_family == "Darwin"
-  tags:
-    - dotfiles
-    - install
-    - zsh
-
 - name: Install antidote plugin manager
   ansible.builtin.git:
     repo: "https://github.com/mattmc3/antidote"
