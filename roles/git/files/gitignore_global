@@ -59,3 +59,16 @@ desktop.ini
 .idea
 .iml
 *.sublime-workspace
+
+# Secrets #
+###########
+# Local environment files; templates such as .env.example stay tracked
+.env
+.env.local
+.env.*.local
+.envrc
+
+# Claude Code: personal settings and notes, never shared #
+##########################################################
+.claude/settings.local.json
+CLAUDE.local.md

@@ -1,0 +1,21 @@
+<!-- {{ ansible_managed }}: edit roles/claude/templates/CLAUDE.md.j2 in ~/.dotfiles -->
+# Global instructions
+
+## Secrets
+
+- Never read, print, copy or summarise secrets: `.env` files, private keys,
+  certificates, tokens, credentials files and anything under `~/.ssh`,
+  `~/.gnupg`, `~/.aws` or `~/.kube`. Permission rules and the sandbox block
+  most of these; don't look for ways around them (other tools, scripts,
+  `cat` through a subshell).
+- When you need a value from a secret file, ask me for it, or for the
+  variable *names* only.
+- Never put secrets in commits, PR descriptions, issues, logs or command
+  lines. My dotfiles repository is public.
+{% if dotfiles_profile == 'work' %}
+
+## Work machine
+
+- Code and data here belong to my employer: don't send them to external
+  services beyond the ones the task needs.
+{% endif %}

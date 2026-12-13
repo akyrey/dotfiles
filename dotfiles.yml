@@ -108,6 +108,9 @@
     - role: wakatime
       tags:
         - wakatime
+    - role: claude
+      tags:
+        - claude
     - role: ai
       tags:
         - ai

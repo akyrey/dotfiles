@@ -1,0 +1,72 @@
+---
+- name: Validate the Claude Code machine profile
+  ansible.builtin.assert:
+    that: dotfiles_profile in claude_settings_profile
+    fail_msg: >-
+      No Claude Code settings for profile '{{ dotfiles_profile }}'; expected one of
+      {{ claude_settings_profile.keys() | join(', ') }}
+    quiet: true
+  tags:
+    - install
+    - claude
+
+- name: Install Claude Code
+  ansible.builtin.import_tasks: install.yml
+  tags:
+    - install
+    - claude
+
+# The sandbox needs bubblewrap and socat on Linux; macOS has it built in
+- name: Install sandbox dependencies with apt
+  become: true
+  ansible.builtin.apt:
+    name: [bubblewrap, socat]
+    state: present
+  when: ansible_facts.os_family == "Debian"
+  tags:
+    - install
+    - claude
+
+- name: Install sandbox dependencies with pacman
+  become: true
+  community.general.pacman:
+    name: [bubblewrap, socat]
+    state: present
+  when: ansible_facts.os_family == "Archlinux"
+  tags:
+    - install
+    - claude
+
+- name: Create the Claude Code config directory
+  ansible.builtin.file:
+    path: "{{ claude_dir }}"
+    state: directory
+    mode: "0700"
+  tags:
+    - install
+    - claude
+
+- name: Merge the managed Claude Code settings
+  ansible.builtin.import_tasks: settings.yml
+  tags:
+    - install
+    - claude
+
+- name: Symlink the Claude Code status line script
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/statusline.sh"
+    dest: "{{ claude_dir }}/statusline-command.sh"
+    state: link
+    force: true
+  tags:
+    - install
+    - claude
+
+- name: Write the global CLAUDE.md
+  ansible.builtin.template:
+    src: CLAUDE.md.j2
+    dest: "{{ claude_dir }}/CLAUDE.md"
+    mode: "0644"
+  tags:
+    - install
+    - claude

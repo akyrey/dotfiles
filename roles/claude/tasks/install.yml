@@ -1,0 +1,34 @@
+---
+- name: Check for Claude Code
+  ansible.builtin.stat:
+    path: "{{ claude_bin }}"
+  register: claude_installed
+
+# Claude Code updates itself afterwards
+- name: Install Claude Code with the native installer
+  when: not claude_installed.stat.exists
+  block:
+    - name: Create a temporary directory for the Claude Code installer
+      ansible.builtin.tempfile:
+        state: directory
+        suffix: claude
+      register: claude_tmp
+      check_mode: false
+
+    - name: Download the Claude Code installer
+      ansible.builtin.get_url:
+        url: "{{ claude_install_url }}"
+        dest: "{{ claude_tmp.path }}/install.sh"
+        mode: "0700"
+
+    - name: Run the Claude Code installer
+      ansible.builtin.command:
+        argv: [bash, "{{ claude_tmp.path }}/install.sh"]
+        creates: "{{ claude_bin }}"
+  always:
+    - name: Remove the Claude Code installer
+      ansible.builtin.file:
+        path: "{{ claude_tmp.path }}"
+        state: absent
+      when: claude_tmp.path is defined
+      check_mode: false

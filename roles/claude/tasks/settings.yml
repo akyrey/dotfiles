@@ -1,0 +1,26 @@
+---
+- name: Read the current Claude Code settings
+  ansible.builtin.slurp:
+    src: "{{ claude_dir }}/settings.json"
+  register: claude_current_settings
+  failed_when: false
+
+# Defaults fill in missing keys, enforced settings always win, and enforced
+# lists are added to what the file already lists
+- name: Write the Claude Code settings
+  vars:
+    claude_existing: >-
+      {{
+        (claude_current_settings.content | b64decode | from_json)
+        if claude_current_settings.content is defined else {}
+      }}
+  ansible.builtin.copy:
+    content: >-
+      {{
+        claude_settings_defaults
+        | combine(claude_existing, recursive=true)
+        | combine(claude_settings_enforced, recursive=true, list_merge='append_rp')
+        | to_nice_json(indent=2)
+      }}
+    dest: "{{ claude_dir }}/settings.json"
+    mode: "0600"
