@@ -81,7 +81,7 @@
       - gnupg2
       - kubectl
       - lens
-      # Needed by Node.js builds installed with asdf
+      # Needed by Node.js builds installed with mise
       - libatomic1
       - libnss3-tools
       - libsecret-1-0

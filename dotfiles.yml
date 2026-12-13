@@ -67,9 +67,9 @@
     - role: scripts
       tags:
         - scripts
-    - role: asdf
+    - role: mise
       tags:
-        - asdf
+        - mise
     - role: nvim
       tags:
         - nvim

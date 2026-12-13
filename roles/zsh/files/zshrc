@@ -8,7 +8,7 @@ ZSH_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/zsh"
 source "$DOTFILES/roles/zsh/options.zsh"
 
 # --- Plugins (antidote, only sourced when the bundle list changes) --------
-fpath=("$HOME/.zsh/completions" "${ASDF_DATA_DIR:-$HOME/.asdf}/completions" $fpath)
+fpath=("$HOME/.zsh/completions" $fpath)
 
 # Keep fast-syntax-highlighting's compiled theme in ~/.cache/fsh rather than
 # the plugin clone. Themes are read from ~/.config/fsh; the Ansible zsh role
@@ -51,6 +51,10 @@ case ":$PATH:" in
 esac
 
 export PATH="$HOME/.local/bin:$PATH"
+
+# mise: puts the tool versions from ~/.config/mise/config.toml (or a
+# project's mise.toml / .tool-versions) on PATH at each prompt
+command -v mise >/dev/null && eval "$(mise activate zsh)"
 
 # fzf key bindings (Ctrl-R, Ctrl-T, Alt-C) and completion
 command -v fzf >/dev/null && source <(fzf --zsh)

@@ -1,0 +1,26 @@
+---
+# mise release installed on Linux (macOS uses the Homebrew formula). Newer
+# releases are picked up by `mise self-update` under the update tag; this is
+# the minimum a bootstrap installs.
+mise_version: "2026.12.7"
+mise_linux_arch: "{{ {'x86_64': 'x64', 'aarch64': 'arm64'}[ansible_facts.architecture] }}"
+mise_release_base_url: "https://github.com/jdx/mise/releases/download/v{{ mise_version }}"
+mise_release_url: "{{ mise_release_base_url }}/mise-v{{ mise_version }}-linux-{{ mise_linux_arch }}.tar.gz"
+mise_checksums_url: "{{ mise_release_base_url }}/SHASUMS256.txt"
+mise_linux_bin_dir: "{{ dotfiles_user_home }}/.local/bin"
+
+mise_bin: >-
+  {{
+    ((ansible_facts.machine == 'arm64') | ternary('/opt/homebrew', '/usr/local')) ~ '/bin/mise'
+    if ansible_facts.os_family == 'Darwin'
+    else mise_linux_bin_dir ~ '/mise'
+  }}
+
+mise_data_dir: "{{ lookup('ansible.builtin.env', 'MISE_DATA_DIR') or dotfiles_user_home ~ '/.local/share/mise' }}"
+# Shims are symlinks to the mise binary, so they work without mise on PATH
+mise_shims_dir: "{{ mise_data_dir }}/shims"
+
+# Global tool versions: symlinked to ~/.config/mise/config.toml, so
+# `mise use -g` edits this file
+mise_config_file: "{{ role_path }}/files/config.toml"
+mise_config_dest: "{{ dotfiles_user_home }}/.config/mise/config.toml"

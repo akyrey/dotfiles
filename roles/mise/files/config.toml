@@ -1,0 +1,7 @@
+# Global tool versions, linked to ~/.config/mise/config.toml by the mise role.
+# Pinned on purpose: bin/update.sh reports newer releases, and
+# `mise use -g <tool>@<version>` bumps one (it edits this file).
+[tools]
+go = "1.27.4"
+node = "26.13.1"
+pnpm = "12.21.0"
