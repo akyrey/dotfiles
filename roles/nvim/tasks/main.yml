@@ -144,6 +144,7 @@
 # --- Upgrades: only with the update tag (bin/update.sh) ---------------------
 # Updates roles/nvim/files/lazy-lock.json in the repo: review and commit it
 - name: Update Neovim plugins
+  when: dotfiles_upgrading
   tags:
     - never
     - update

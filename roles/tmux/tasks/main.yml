@@ -44,6 +44,7 @@
     argv: ["{{ dotfiles_user_home }}/.tmux/plugins/tpm/bin/update_plugins", all]
   register: tmux_tpm_update
   changed_when: "'Updating' in tmux_tpm_update.stdout"
+  when: dotfiles_upgrading
   tags:
     - never
     - update
