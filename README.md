@@ -5,12 +5,20 @@ Inspired by [this](https://medium.com/espinola-designs/manage-your-dotfiles-with
 
 ## Bootstrap
 
-Run the bootstrap script passing up to one tag.
+Run the bootstrap script, optionally passing one or more tags.
 
-> `$ ./bin/bootstrap.sh`
+> `$ ./bin/bootstrap.sh [tag ...]`
 > If no tag is given, all roles are performed.
 
-The bootstrap script will install `pip` and `ansible` if they are not found.
+The bootstrap script:
+
+1. On macOS, makes sure the Xcode Command Line Tools are installed.
+2. Installs [uv](https://docs.astral.sh/uv/) into `~/.local/bin` if it is missing.
+3. Creates a Python 3.13 virtualenv in `~/.local/share/dotfiles/venv` (override with `DOTFILES_VENV`) and installs `ansible-core`.
+4. Installs the collections listed in `requirements.yml`.
+5. Runs `dotfiles.yml`, prompting only for the vault passwords the selected tags need.
+
+Set `DOTFILES_UPGRADE=1` to upgrade `ansible-core` and the collections.
 
 ### Ansible vault
 

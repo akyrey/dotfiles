@@ -3,3 +3,5 @@ localhost
 
 [local:vars]
 ansible_connection=local
+# Run modules with the same Python as ansible-playbook (the bootstrap venv)
+ansible_python_interpreter="{{ ansible_playbook_python }}"
