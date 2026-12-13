@@ -1,12 +1,7 @@
-export FLYCTL_INSTALL="$HOME/.fly"
-
 export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
-export PATH=${PATH}:$ZSH/bin
-export PATH=$PATH:/usr/local/go/bin
-export PATH=$PATH:$HOME/go/bin
-export PATH=$PATH:/$HOME/.dotfiles/bin
-export PATH=$PATH:/$HOME/.local/bin
-export PATH=$PATH:/$HOME/Library/Python/3.9/bin
-export PATH=$PATH:/$HOME/.cargo/bin
-export PATH=$PATH:/opt/Postman/app
-export PATH="$FLYCTL_INSTALL/bin:$PATH"
+export PATH="$PATH:$ZSH/bin"
+# Go binaries from `go install` (Go itself comes from asdf)
+export PATH="$PATH:$HOME/go/bin"
+export PATH="$PATH:$HOME/.dotfiles/bin"
+# Rust toolchains (rustup), when installed
+export PATH="$PATH:$HOME/.cargo/bin"

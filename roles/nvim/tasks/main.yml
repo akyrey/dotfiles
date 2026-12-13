@@ -130,6 +130,8 @@
     - github.com/akyrey/laravel-lsp/cmd/laravel-lsp
   environment:
     GOBIN: "{{ dotfiles_user_home }}/go/bin"
+    # Go comes from asdf, whose shims aren't on PATH yet on a new machine
+    PATH: "{{ lookup('ansible.builtin.env', 'ASDF_DATA_DIR') or (dotfiles_user_home ~ '/.asdf') }}/shims:{{ ansible_facts.env.PATH }}"
   changed_when: false
   tags:
     - install
