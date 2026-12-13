@@ -4,7 +4,16 @@ export SHELL=zsh
 export EDITOR="/usr/local/bin/nvim"
 export VISUAL="/usr/local/bin/nvim"
 # export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
-export SSH_AUTH_SOCK=$HOME/.bitwarden-ssh-agent.sock
+# Bitwarden SSH agent: the App Store build on macOS keeps its socket in the app container
+for bitwarden_sock in \
+  "$HOME/.bitwarden-ssh-agent.sock" \
+  "$HOME/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"; do
+  if [[ -S "$bitwarden_sock" ]]; then
+    export SSH_AUTH_SOCK="$bitwarden_sock"
+    break
+  fi
+done
+unset bitwarden_sock
 export XDG_CONFIG_HOME=$HOME/.config
 export GPG_TTY=$(tty)
 export ANDROID_HOME=$HOME/Library/Android/sdk
