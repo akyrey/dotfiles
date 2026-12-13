@@ -3,3 +3,5 @@
 # updated by the role that installs them (asdf, zsh, tmux, nvim).
 updates_brew: "{{ (ansible_facts.machine == 'arm64') | ternary('/opt/homebrew', '/usr/local') }}/bin/brew"
 updates_rustup: "{{ dotfiles_user_home }}/.cargo/bin/rustup"
+# Warn when an apt repository signing key expires within this many days
+updates_apt_key_warning_days: 30
