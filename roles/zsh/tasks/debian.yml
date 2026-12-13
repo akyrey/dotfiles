@@ -2,7 +2,20 @@
 - name: Install zsh with apt
   become: true
   ansible.builtin.apt:
-    name:
-      - zsh
-      - starship
+    name: zsh
     state: present
+
+# Ubuntu LTS doesn't package starship, so use the upstream static binary.
+- name: Create local bin directory
+  ansible.builtin.file:
+    path: "{{ dotfiles_user_home }}/.local/bin"
+    state: directory
+    mode: "0755"
+
+- name: Install starship from GitHub releases
+  ansible.builtin.unarchive:
+    src: "https://github.com/starship/starship/releases/latest/download/starship-{{ ansible_facts.architecture }}-unknown-linux-musl.tar.gz"
+    dest: "{{ dotfiles_user_home }}/.local/bin"
+    remote_src: true
+    mode: "0755"
+    creates: "{{ dotfiles_user_home }}/.local/bin/starship"
