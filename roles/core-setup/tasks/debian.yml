@@ -126,20 +126,7 @@
           - org.signal.Signal
           - md.obsidian.Obsidian
 
-- name: Install tools from their latest GitHub release
-  ansible.builtin.include_tasks: github_binary.yml
-  loop: "{{ core_github_binaries }}"
-  loop_control:
-    loop_var: core_github_binary
-    label: "{{ core_github_binary.name }}"
-  tags:
-    - install
-    - update
-    - core
-    - lazygit
-    - lazydocker
-
-# The old role installed lazygit system-wide; it now lives in ~/.local/bin
+# lazygit and lazydocker come from mise now (roles/mise/files/tools.toml)
 - name: Remove the old system-wide lazygit
   become: true
   ansible.builtin.file:
@@ -147,9 +134,7 @@
     state: absent
   tags:
     - install
-    - update
     - core
-    - lazygit
 
 - name: Install Google Chrome
   when: ansible_facts.architecture == "x86_64"

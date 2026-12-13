@@ -24,3 +24,7 @@ mise_shims_dir: "{{ mise_data_dir }}/shims"
 # `mise use -g` edits this file
 mise_config_file: "{{ role_path }}/files/config.toml"
 mise_config_dest: "{{ dotfiles_user_home }}/.config/mise/config.toml"
+
+# Command-line tools: bumped to their newest release by bin/update.sh
+mise_tools_file: "{{ role_path }}/files/tools.toml"
+mise_tools_dest: "{{ dotfiles_user_home }}/.config/mise/conf.d/dotfiles-tools.toml"

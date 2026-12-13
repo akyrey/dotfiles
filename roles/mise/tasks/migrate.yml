@@ -25,3 +25,19 @@
     path: "{{ mise_linux_bin_dir }}/asdf"
     state: absent
   when: ansible_facts.system == "Linux"
+
+# starship, lazygit, lazydocker and Zig used to be installed per OS by the
+# zsh, core-setup and nvim roles; mise installs them now. On Linux, remove
+# the copies those roles put in ~/.local (Homebrew and pacman packages are
+# left installed: mise's versions come first on PATH).
+- name: Remove command-line tools installed before mise
+  ansible.builtin.file:
+    path: "{{ dotfiles_user_home }}/.local/{{ item }}"
+    state: absent
+  loop:
+    - bin/starship
+    - bin/lazygit
+    - bin/lazydocker
+    - bin/zig
+    - opt/zig
+  when: ansible_facts.system == "Linux"

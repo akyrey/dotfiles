@@ -14,12 +14,5 @@ nvim_force_build: false
 # Left behind by the old role, which ran `make install` as root into /usr/local
 nvim_legacy_prefix: /usr/local
 
-# Zig builds Neovim's bundled libghostty-vt. Homebrew and Arch package it;
-# on Debian/Ubuntu the official release is installed into nvim_zig_dir.
-nvim_zig_version: "0.17.1"
-nvim_zig_arch: "{{ ansible_facts.architecture }}"
-nvim_zig_url: "https://ziglang.org/download/{{ nvim_zig_version }}/zig-{{ nvim_zig_arch }}-linux-{{ nvim_zig_version }}.tar.xz"
-nvim_zig_sha256:
-  x86_64: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
-  aarch64: a1546d5646eb184437918d6635ca6b762a0e889eac09cef720ee7a1ed3fe7795
-nvim_zig_dir: "{{ nvim_prefix }}/opt/zig"
+# Zig (for Neovim's bundled libghostty-vt) comes from mise: roles/mise
+nvim_mise_shims: "{{ lookup('ansible.builtin.env', 'MISE_DATA_DIR') or (dotfiles_user_home ~ '/.local/share/mise') }}/shims"

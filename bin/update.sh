@@ -4,8 +4,9 @@
 # its collections, then run every task tagged `update`:
 #   - Homebrew formulae and casks, App Store apps (macOS)
 #   - apt / pacman / AUR / Flatpak packages (Linux)
-#   - nvim nightly, mise (newer tool versions are reported), zsh, tmux
-#     and Neovim plugins, Go language servers, AI skills, lazygit/lazydocker
+#   - nvim nightly, zsh, tmux and Neovim plugins, AI skills
+#   - mise: command-line tools move to their newest release (written back to
+#     roles/mise/files/tools.toml); newer runtimes are reported
 #
 # Usage: bin/update.sh [--profile personal|work]
 #

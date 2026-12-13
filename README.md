@@ -41,11 +41,14 @@ tagged `update`. A plain bootstrap installs and configures but never upgrades.
   are reported, not installed.
 - Linux: apt, pacman, AUR and Flatpak upgrades.
 - Everywhere: nvim nightly, zsh (antidote), tmux (TPM) and Neovim (lazy.nvim)
-  plugins, mise itself (Linux), Go language servers, AI skills, rustup if
-  present. Newer releases of the mise tools in `roles/mise/files/config.toml`
-  are reported, not applied: bump one with `mise use -g <tool>@<version>`.
+  plugins, mise itself (Linux), AI skills, rustup if present.
+- mise command-line tools (`roles/mise/files/tools.toml`: starship, lazygit,
+  lazydocker, the Go language servers) move to their newest release. Newer
+  runtimes in `roles/mise/files/config.toml` (Go, Node, pnpm, Zig) are
+  reported, not applied: bump one with `mise use -g <tool>@<version>`.
 
-Neovim plugin updates change `roles/nvim/files/lazy-lock.json`: commit it.
+Neovim plugin updates change `roles/nvim/files/lazy-lock.json`, and tool
+upgrades change `roles/mise/files/tools.toml`: review and commit them.
 
 ## Apps (macOS)
 

@@ -10,6 +10,5 @@
       - gettext
       - curl
       - ripgrep
-      - zig
     state: present
     update_homebrew: true
