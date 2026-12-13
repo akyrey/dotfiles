@@ -36,7 +36,9 @@
     - role: homebrew
       tags:
         - homebrew
+    # Linux only: distro packages, docker service, GNOME extensions, fonts
     - role: core-setup
+      when: ansible_system == "Linux"
       tags:
         - core-setup
         - apt
@@ -74,6 +76,7 @@
       tags:
         - hammerspoon
     - role: kde
+      when: ansible_system == "Linux"
       tags:
         - kde
 
