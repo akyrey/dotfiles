@@ -98,6 +98,6 @@
   copy:
     src: "{{ dotfiles_home }}/roles/ssh/files/config"
     dest: "{{ dotfiles_user_home }}/.ssh/config"
-    mode: 0700
+    mode: "0600"
   tags:
     - ssh

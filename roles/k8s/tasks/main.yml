@@ -12,7 +12,7 @@
   copy:
     src: "{{ dotfiles_home }}/roles/k8s/files/config"
     dest: "{{ dotfiles_user_home }}/.kube/config"
-    mode: 0644
+    mode: "0600"
   tags:
     - dotfiles
     - install
