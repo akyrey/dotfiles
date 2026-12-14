@@ -84,8 +84,10 @@
 # Order branches by commit date
 [branch]
     sort = -committerdate
-[gpg]
-    program = gpg
+# Signatures are made with SSH keys (see gitconfig-personal/-work); this
+# file lets `git log --show-signature` verify them locally
+[gpg "ssh"]
+    allowedSignersFile = ~/.config/git/allowed_signers
 [credential]
     helper = osxkeychain
 [interactive]

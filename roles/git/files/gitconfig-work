@@ -1,10 +1,14 @@
 [user]
   name = Dario Vogogna
   email = dario@skiperformance.com
+  # Signed through the SSH agent (Bitwarden): the private key never touches disk
+  signingkey = ~/.ssh/skiperformance.pub
+[gpg]
+  format = ssh
 [commit]
-	gpgsign = true
-[user]
-	signingkey = FD12534BDBB4A206
+  gpgsign = true
+[tag]
+  gpgsign = true
 [maintenance]
 	repo = ~/work/core-api
 	repo = ~/work/skp-core

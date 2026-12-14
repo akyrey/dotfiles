@@ -52,3 +52,19 @@
     force: true
   tags:
     - install
+
+- name: Create the git config directory
+  ansible.builtin.file:
+    path: "{{ dotfiles_user_home }}/.config/git"
+    state: directory
+    mode: "0755"
+  tags:
+    - install
+
+- name: Write the allowed SSH signers
+  ansible.builtin.template:
+    src: allowed_signers.j2
+    dest: "{{ dotfiles_user_home }}/.config/git/allowed_signers"
+    mode: "0644"
+  tags:
+    - install

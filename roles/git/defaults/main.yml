@@ -1,0 +1,8 @@
+---
+# SSH keys trusted to sign commits, written to ~/.config/git/allowed_signers.
+# key is a public key file in roles/ssh/files.
+git_ssh_signers:
+  - email: stein.dario@gmail.com
+    key: personal.pub
+  - email: dario@skiperformance.com
+    key: skiperformance.pub
