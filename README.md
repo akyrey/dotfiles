@@ -104,15 +104,13 @@ links the status line. Skills, agents and rules come from the `ai` role.
 
 Settings you change in Claude Code (`/config`) are kept. The security settings
 are re-applied on every run:
-- Claude's file tools can't read secrets: `.env*`, keys and certificates,
+- Claude's file tools can't read secrets: `.env` files (templates such as
+  `.env.example` stay readable), keys and certificates,
   `~/.ssh`, `~/.aws` and similar.
 - Shell commands run in Claude Code's sandbox, which hides the same files.
 
 Settings too private for this public repo go in the vaulted
 `roles/claude/vars/private-<profile>.yml` (`ansible-vault edit …`).
-
-The reasoning, and what to change for a different trade-off, is in
-`roles/claude/DECISIONS.md`.
 
 ## Linting
 

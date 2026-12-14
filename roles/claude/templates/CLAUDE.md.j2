@@ -3,8 +3,9 @@
 
 ## Secrets
 
-- Never read, print, copy or summarise secrets: `.env` files, private keys,
-  certificates, tokens, credentials files and anything under `~/.ssh`,
+- Never read, print, copy or summarise secrets: `.env` files (templates
+  such as `.env.example` are fine), private keys, certificates, tokens,
+  credentials files and anything under `~/.ssh`,
   `~/.gnupg`, `~/.aws` or `~/.kube`. Permission rules and the sandbox block
   most of these; don't look for ways around them (other tools, scripts,
   `cat` through a subshell).

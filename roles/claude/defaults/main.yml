@@ -1,7 +1,6 @@
 ---
 # Claude Code: the CLI, ~/.claude/settings.json, the global CLAUDE.md and the
 # status line. Skills, agents, commands and rules are linked by roles/ai.
-# Decisions behind these defaults: roles/claude/DECISIONS.md
 
 claude_dir: "{{ dotfiles_user_home }}/.claude"
 claude_bin: "{{ dotfiles_user_home }}/.local/bin/claude"
@@ -38,12 +37,27 @@ claude_secret_home_paths:
 claude_secret_tool_only_home_paths:
   - "~/.config/gh/hosts.yml"
 
-# File names denied anywhere on disk to the built-in file tools.
-# .env.* also covers .env.example: see DECISIONS.md.
-claude_secret_file_patterns:
+# Environment files with real values. Listed one by one rather than as
+# .env.* so templates (.env.example, .env.dist) stay readable and editable:
+# deny rules can't have exceptions.
+claude_env_file_patterns:
   - ".env"
-  - ".env.*"
+  - ".env.local"
+  - ".env.*.local"
+  - ".env.dev"
+  - ".env.development"
+  - ".env.test"
+  - ".env.testing"
+  - ".env.stage"
+  - ".env.staging"
+  - ".env.prod"
+  - ".env.production"
+  - ".env.backup"
+  - ".env.bak"
   - ".envrc"
+
+# File names denied anywhere on disk to the built-in file tools
+claude_secret_file_patterns:
   - "*.pem"
   - "*.key"
   - "*.p8"
@@ -92,13 +106,16 @@ claude_permission_deny: >-
       | map('regex_replace', '^(.*)$', 'Read(\1)') | list
     + (claude_secret_home_paths_all + claude_secret_tool_only_home_paths)
       | map('regex_replace', '^(.*)$', 'Read(\1/**)') | list
-    + claude_secret_file_patterns | map('regex_replace', '^(.*)$', 'Read(//**/\1)') | list
+    + (claude_env_file_patterns + claude_secret_file_patterns)
+      | map('regex_replace', '^(.*)$', 'Read(//**/\1)') | list
   }}
 
 claude_sandbox_deny_read: >-
   {{
     claude_secret_home_paths_all
-    + claude_project_roots | product(['/**/.env', '/**/.env.*', '/**/.envrc']) | map('join') | list
+    + claude_project_roots
+      | product(claude_env_file_patterns | map('regex_replace', '^', '/**/'))
+      | map('join') | list
   }}
 
 claude_settings_common:
@@ -106,9 +123,10 @@ claude_settings_common:
   statusLine:
     type: command
     command: bash ~/.claude/statusline-command.sh
-  # No Co-Authored-By trailer on commits
+  # No Co-Authored-By trailer on commits, no Claude Code footer on PRs
   attribution:
     commit: ""
+    pr: ""
   # Project .mcp.json servers need approving one by one
   enableAllProjectMcpServers: false
   permissions:
