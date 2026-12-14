@@ -55,6 +55,13 @@
     force: true
   loop: "{{ hammerspoon_config_files }}"
 
+- name: Link the app hotkeys for this profile
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/{{ hammerspoon_app_hotkeys_file }}"
+    dest: "{{ hammerspoon_config_dir }}/app_hotkeys.js"
+    state: link
+    force: true
+
 - name: Check for the Hammerspoon 1 config link
   ansible.builtin.stat:
     path: "{{ dotfiles_user_home }}/.hammerspoon"

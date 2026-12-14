@@ -12,3 +12,6 @@ hammerspoon_config_dir: "{{ dotfiles_user_home }}/.config/Hammerspoon2"
 hammerspoon_config_files:
   - init.js
   - window_navigation.js
+
+# Linked as app_hotkeys.js: the app hotkeys for this machine's profile
+hammerspoon_app_hotkeys_file: "app_hotkeys.{{ dotfiles_profile }}.js"
