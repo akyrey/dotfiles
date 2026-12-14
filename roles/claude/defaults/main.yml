@@ -119,6 +119,8 @@ claude_ssh_public_keys: >-
     query('ansible.builtin.fileglob', dotfiles_home ~ '/roles/ssh/files/*.pub')
     | map('basename') | sort | map('regex_replace', '^', '~/.ssh/') | list
   }}
+# Claude Code doesn't start from zsh, so it inherits the system agent: the
+# first of these sockets that exists becomes SSH_AUTH_SOCK in its env
 claude_ssh_agent_sockets:
   - "{{ dotfiles_user_home }}/.bitwarden-ssh-agent.sock"
   # Bitwarden from the Mac App Store
@@ -203,4 +205,12 @@ claude_settings_enforced: >-
     claude_settings_common
     | combine(claude_settings_profile[dotfiles_profile], recursive=true, list_merge='append_rp')
     | combine(claude_settings_private, recursive=true, list_merge='append_rp')
+    | combine(claude_settings_ssh_agent, recursive=true)
+  }}
+
+# Set by tasks/settings.yml once it has found the agent's socket
+claude_settings_ssh_agent: >-
+  {{
+    {'env': {'SSH_AUTH_SOCK': claude_ssh_auth_sock}}
+    if claude_ssh_auth_sock | default('') else {}
   }}
