@@ -1,0 +1,6 @@
+# Files that must only ever be committed encrypted with ansible-vault.
+# ci/check-vault.sh fails if any of them is missing or in plain text.
+roles/claude/vars/private-work.yml
+roles/k8s/files/config
+roles/ssh/files/config
+roles/wakatime/files/wakatime.cfg

@@ -1,0 +1,3 @@
+# GPG key IDs in the git configs: public identifiers, not secrets
+93aec2fe43796d63d273dfd9615ddd0f45fa0c89:roles/git/files/gitconfig-personal:generic-api-key:7
+93aec2fe43796d63d273dfd9615ddd0f45fa0c89:roles/git/files/gitconfig-work:generic-api-key:7
