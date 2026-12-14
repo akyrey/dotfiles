@@ -29,6 +29,11 @@ readonly UV_BIN_DIR="$HOME/.local/bin"
 readonly PROFILES=(personal work)
 readonly PROFILE_FILE="$HOME/.config/dotfiles/profile"
 
+# ansible-core (2.22) imports cryptography's deprecated DSA classes, which
+# prints a CryptographyDeprecationWarning on every command. Drop that one
+# warning until ansible-core stops importing them.
+export PYTHONWARNINGS="${PYTHONWARNINGS:+$PYTHONWARNINGS,}ignore:DSA is deprecated"
+
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
