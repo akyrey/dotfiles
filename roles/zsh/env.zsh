@@ -20,4 +20,8 @@ export ANDROID_HOME=$HOME/Library/Android/sdk
 # Path to install go app and libraries
 export GOPATH=$HOME/go
 export DOCKER_BUILDKIT=1
-export JAVA_HOME="$(/usr/libexec/java_home)"
+# Only when a JDK is installed: java_home complains on every shell otherwise
+if _java_home="$(/usr/libexec/java_home 2>/dev/null)"; then
+  export JAVA_HOME=$_java_home
+fi
+unset _java_home
