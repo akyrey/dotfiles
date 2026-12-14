@@ -7,6 +7,22 @@
       paths: ["{{ role_path }}/vars"]
       skip: true
 
+- name: Find the SSH agent socket
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ claude_ssh_agent_sockets }}"
+  register: claude_ssh_agent_stat
+
+# Empty when Bitwarden isn't running: the env entry is then left alone
+- name: Pick the SSH agent socket
+  ansible.builtin.set_fact:
+    claude_ssh_auth_sock: >-
+      {{
+        claude_ssh_agent_stat.results
+        | selectattr('stat.exists') | selectattr('stat.issock')
+        | map(attribute='item') | first | default('')
+      }}
+
 - name: Read the current Claude Code settings
   ansible.builtin.slurp:
     src: "{{ claude_dir }}/settings.json"
