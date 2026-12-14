@@ -119,3 +119,14 @@ CI runs [ansible-lint](https://docs.ansible.com/projects/lint/) (configured in
 
 > `$ uvx --from ansible-lint ansible-lint`
 > `$ shellcheck bin/*.sh ci/*.sh`
+
+## Secret scanning
+
+This repository is public, so CI also checks for secrets on every pull request:
+- [gitleaks](https://github.com/gitleaks/gitleaks) scans the whole git history.
+  Add false positives to `.gitleaksignore` by the fingerprint it reports.
+- `ci/check-vault.sh` fails if a file listed in `ci/vaulted-files` isn't
+  encrypted. Add new vaulted files to that list.
+
+> `$ gitleaks git --redact .`
+> `$ ci/check-vault.sh`
