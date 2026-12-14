@@ -3,12 +3,15 @@
 
 ## Secrets
 
-- Never read, print, copy or summarise secrets: `.env` files (templates
-  such as `.env.example` are fine), private keys, certificates, tokens,
-  credentials files and anything under `~/.ssh`,
-  `~/.gnupg`, `~/.aws` or `~/.kube`. Permission rules and the sandbox block
-  most of these; don't look for ways around them (other tools, scripts,
-  `cat` through a subshell).
+- Never read, print, copy or summarise secrets: `.env` files, private
+  keys, certificates, tokens, credentials files and anything under
+  `~/.ssh`, `~/.gnupg`, `~/.aws` or `~/.kube`. Permission rules and the
+  sandbox block most of these; don't look for ways around them (other
+  tools, scripts, `cat` through a subshell).
+- Never read a `.env` file (`.env`, `.env.local`, `.env.production`, …),
+  even if a tool would let you. Ask me instead.
+- `.env.example`, `.env.dist` and other templates hold no real values: read
+  and update them without asking, and keep them in step with the code.
 - When you need a value from a secret file, ask me for it, or for the
   variable *names* only.
 - Never put secrets in commits, PR descriptions, issues, logs or command
