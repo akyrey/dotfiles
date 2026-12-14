@@ -110,6 +110,20 @@ claude_permission_deny: >-
       | map('regex_replace', '^(.*)$', 'Read(//**/\1)') | list
   }}
 
+# Exceptions inside the denied ~/.ssh, so sandboxed git can sign commits with
+# the SSH agent (see roles/git): the public keys the ssh role deploys, by
+# exact path (allowRead takes no globs), and the Bitwarden agent's socket.
+# Private keys stay hidden; any sandboxed command can ask the agent to sign.
+claude_ssh_public_keys: >-
+  {{
+    query('ansible.builtin.fileglob', dotfiles_home ~ '/roles/ssh/files/*.pub')
+    | map('basename') | sort | map('regex_replace', '^', '~/.ssh/') | list
+  }}
+claude_ssh_agent_sockets:
+  - "{{ dotfiles_user_home }}/.bitwarden-ssh-agent.sock"
+  # Bitwarden from the Mac App Store
+  - "{{ dotfiles_user_home }}/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
+
 claude_sandbox_deny_read: >-
   {{
     claude_secret_home_paths_all
@@ -136,11 +150,13 @@ claude_settings_common:
   sandbox:
     enabled: true
     # Docker reaches the host through its socket and can mount any path, so
-    # sandboxing it adds nothing; it runs outside with the usual prompts
+    # sandboxing it adds nothing; it runs outside with the usual prompts.
+    # A trailing " *" matches the command with any arguments.
     excludedCommands:
-      - docker
+      - docker *
     filesystem:
       denyRead: "{{ claude_sandbox_deny_read }}"
+      allowRead: "{{ claude_ssh_public_keys }}"
     credentials:
       envVars:
         - { name: GITHUB_TOKEN, mode: deny }
@@ -152,6 +168,7 @@ claude_settings_common:
         - { name: ANTHROPIC_API_KEY, mode: deny }
         - { name: OPENAI_API_KEY, mode: deny }
     network:
+      allowUnixSockets: "{{ claude_ssh_agent_sockets }}"
       # Allowed without a prompt; other hosts ask first
       allowedDomains:
         - github.com
