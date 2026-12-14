@@ -26,6 +26,24 @@
     - update
     - zsh
 
+# Clones every plugin in the bundle list, so the first shell doesn't depend
+# on the network (zshrc builds its static bundle from these clones)
+- name: Download the zsh plugins
+  ansible.builtin.command:
+    argv:
+      - zsh
+      - -c
+      - 'source "$1" && antidote bundle <"$2" >/dev/null'
+      - _
+      - "{{ dotfiles_user_home }}/.antidote/antidote.zsh"
+      - "{{ dotfiles_home }}/roles/zsh/files/zsh_plugins.txt"
+  register: zsh_antidote_bundle
+  changed_when: "'cloning' in zsh_antidote_bundle.stderr"
+  tags:
+    - dotfiles
+    - install
+    - zsh
+
 - name: Create config directory for starship
   ansible.builtin.file:
     path: "{{ dotfiles_user_home }}/.config"

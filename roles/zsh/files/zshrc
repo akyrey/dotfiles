@@ -17,11 +17,20 @@ export FAST_WORK_DIR=XDG
 
 _zsh_plugins_txt="$DOTFILES/roles/zsh/files/zsh_plugins.txt"
 _zsh_plugins_static="$ZSH_CACHE_DIR/zsh_plugins.zsh"
-if [[ ! $_zsh_plugins_static -nt $_zsh_plugins_txt ]]; then
+# Rebuilt when the list changes or the last build left nothing. Built in a
+# temp file: a failed clone must not leave an empty bundle that looks up to
+# date and silently loads no plugins.
+if [[ ! -s $_zsh_plugins_static || ! $_zsh_plugins_static -nt $_zsh_plugins_txt ]]; then
   source "${ANTIDOTE_DIR:-$HOME/.antidote}/antidote.zsh"
-  antidote bundle <"$_zsh_plugins_txt" >|"$_zsh_plugins_static"
+  if antidote bundle <"$_zsh_plugins_txt" >|"$_zsh_plugins_static.tmp" \
+    && [[ -s $_zsh_plugins_static.tmp ]]; then
+    mv -f "$_zsh_plugins_static.tmp" "$_zsh_plugins_static"
+  else
+    rm -f "$_zsh_plugins_static.tmp"
+    print -u2 "zshrc: antidote couldn't build the plugin bundle; retrying in the next shell"
+  fi
 fi
-source "$_zsh_plugins_static"
+[[ -s $_zsh_plugins_static ]] && source "$_zsh_plugins_static"
 unset _zsh_plugins_txt _zsh_plugins_static
 
 # --- Completion: full security check at most once a day -------------------
