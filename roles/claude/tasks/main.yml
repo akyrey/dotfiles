@@ -16,21 +16,22 @@
     - install
     - claude
 
-# The sandbox needs bubblewrap and socat on Linux; macOS has it built in
-- name: Install sandbox dependencies with apt
+# The sandbox needs bubblewrap and socat on Linux; macOS has it built in.
+# The hooks need jq, which macOS ships in /usr/bin.
+- name: Install sandbox and hook dependencies with apt
   become: true
   ansible.builtin.apt:
-    name: [bubblewrap, socat]
+    name: [bubblewrap, socat, jq]
     state: present
   when: ansible_facts.os_family == "Debian"
   tags:
     - install
     - claude
 
-- name: Install sandbox dependencies with pacman
+- name: Install sandbox and hook dependencies with pacman
   become: true
   community.general.pacman:
-    name: [bubblewrap, socat]
+    name: [bubblewrap, socat, jq]
     state: present
   when: ansible_facts.os_family == "Archlinux"
   tags:
@@ -42,6 +43,40 @@
     path: "{{ claude_dir }}"
     state: directory
     mode: "0700"
+  tags:
+    - install
+    - claude
+
+- name: Create the Claude Code hooks directory
+  ansible.builtin.file:
+    path: "{{ claude_hooks_dir }}"
+    state: directory
+    mode: "0700"
+  tags:
+    - install
+    - claude
+
+- name: Link the Claude Code hook scripts
+  ansible.builtin.file:
+    src: "{{ role_path }}/files/hooks/{{ item }}"
+    dest: "{{ claude_hooks_dir }}/{{ item }}"
+    state: link
+    force: true
+  loop: "{{ claude_hook_scripts }}"
+  tags:
+    - install
+    - claude
+
+# Read by guard-bash.sh: the same environment files the deny rules cover
+- name: Write the protected environment file names for the hooks
+  ansible.builtin.copy:
+    content: |
+      # Managed by the dotfiles claude role (claude_env_file_patterns)
+      {% for pattern in claude_env_file_patterns %}
+      {{ pattern }}
+      {% endfor %}
+    dest: "{{ claude_hooks_dir }}/protected-env-files.txt"
+    mode: "0644"
   tags:
     - install
     - claude
