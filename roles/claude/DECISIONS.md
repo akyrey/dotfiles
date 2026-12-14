@@ -29,6 +29,12 @@ leave a note.
   example file when Claude needs it. To allow templates, replace `.env.*` in
   `claude_secret_file_patterns` with an explicit list (`.env.local`,
   `.env.production`, `.env.testing`, …).
+  Your work settings say core-api's `.env.example` holds real credentials,
+  which argues for keeping it blocked.
+- [ ] **`*.mdenc` (encrypted Obsidian notes) is denied everywhere**, taken from
+  your work settings. Read rules also cover Edit, so the `Edit(//**/*.mdenc)`
+  rule already in your work file is redundant; it stays because the merge
+  never removes entries.
 - [ ] **All of `~/.ssh` is denied**, not just private keys, because key
   file names vary (your personal key isn't called `id_*`). Claude can't read
   `~/.ssh/config` either; the ssh role's copy in this repo is still readable.
@@ -117,6 +123,31 @@ leave a note.
     `~/.claude.json`, which also holds session state, so they'd need
     `claude mcp add --scope user` tasks rather than a file.
   - Extra secret folders on the work laptop.
+
+- [ ] **Work-only settings live in a vaulted file**, `vars/private-work.yml`,
+  because the repo is public and they name your work email, a client project
+  and internal services:
+  - enforced: the deny rules and sandbox `denyRead` for the "Payment
+    channels" Obsidian note, and `./xenv` in `sandbox.excludedCommands`
+  - defaults only: the `autoMode.environment` block, so Claude Code can keep
+    rewriting it without the role fighting back
+
+  Edit with `ansible-vault edit roles/claude/vars/private-work.yml`. A
+  `private-personal.yml` would be picked up the same way. That
+  `autoMode.environment` replaces the built-in classifier context and only
+  describes core-api; add a `"$defaults"` entry if you want the built-in
+  context too.
+- [ ] **Model and effort are seeded for both profiles** from your work
+  settings: `model: opus`, `effortLevel: high`, and `medium` for
+  `claude-opus-5-5` in `modelSettings`. They're defaults, so `/model` and
+  `/effort` changes stick. Top-level `effortLevel` doesn't apply to Opus 5.5,
+  which is why `modelSettings` carries the real value.
+- [ ] **`docker` (all profiles) and `./xenv` (work) run outside the sandbox.**
+  Inside it they can't reach the Docker socket, and a container can mount any
+  host path anyway, so the sandbox wouldn't contain them. They still go
+  through normal permission prompts. If `./xenv artisan …` still triggers
+  sandbox errors, the exclusion matches differently than expected: tell me
+  and I'll switch to `network.allowUnixSockets` for the Docker socket.
 
 ## Also changed
 
