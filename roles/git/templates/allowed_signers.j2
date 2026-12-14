@@ -1,0 +1,4 @@
+# {{ ansible_managed }}
+{% for signer in git_ssh_signers %}
+{{ signer.email }} namespaces="git" {{ (lookup('ansible.builtin.file', dotfiles_home ~ '/roles/ssh/files/' ~ signer.key).split())[:2] | join(' ') }}
+{% endfor %}

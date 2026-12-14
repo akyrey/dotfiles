@@ -1,7 +1,11 @@
 [user]
   name = akyrey
   email = stein.dario@gmail.com
+  # Signed through the SSH agent (Bitwarden): the private key never touches disk
+  signingkey = ~/.ssh/personal.pub
+[gpg]
+  format = ssh
 [commit]
-	gpgsign = true
-[user]
-	signingkey = 9DFA373BA58EFFCC
+  gpgsign = true
+[tag]
+  gpgsign = true
