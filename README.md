@@ -109,16 +109,26 @@ are re-applied on every run:
   `~/.ssh`, `~/.aws` and similar.
 - Shell commands run in Claude Code's sandbox, which hides the same files.
 
+Hooks, linked into `~/.claude/hooks` from `roles/claude/files/hooks`:
+- `guard-bash.sh` denies shell commands that name `.env` files and force
+  pushes, and asks before pushes to `main`/`master`, `git reset --hard`,
+  `git clean -f` and `git branch -D`.
+- `format.sh` formats each file Claude edits: gofmt, stylua, the project's
+  Pint or Prettier.
+- `notify.sh` sends a desktop notification when Claude is waiting for you.
+
+Test them with `ci/test-claude-hooks.sh`.
+
 Settings too private for this public repo go in the vaulted
 `roles/claude/vars/private-<profile>.yml` (`ansible-vault edit …`).
 
 ## Linting
 
 CI runs [ansible-lint](https://docs.ansible.com/projects/lint/) (configured in
-`.ansible-lint`) and `shellcheck bin/*.sh ci/*.sh` on every pull request. Locally:
+`.ansible-lint`) and `shellcheck bin/*.sh ci/*.sh roles/claude/files/hooks/*.sh` on every pull request. Locally:
 
 > `$ uvx --from ansible-lint ansible-lint`
-> `$ shellcheck bin/*.sh ci/*.sh`
+> `$ shellcheck bin/*.sh ci/*.sh roles/claude/files/hooks/*.sh`
 
 ## Secret scanning
 

@@ -29,4 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run shellcheck
-        run: shellcheck bin/*.sh ci/*.sh
+        run: shellcheck bin/*.sh ci/*.sh roles/claude/files/hooks/*.sh
+
+  claude-hooks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Test the Claude Code hooks
+        run: ci/test-claude-hooks.sh
