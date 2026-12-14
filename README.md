@@ -108,6 +108,9 @@ are re-applied on every run:
   `~/.ssh`, `~/.aws` and similar.
 - Shell commands run in Claude Code's sandbox, which hides the same files.
 
+Settings too private for this public repo go in the vaulted
+`roles/claude/vars/private-<profile>.yml` (`ansible-vault edit …`).
+
 The reasoning, and what to change for a different trade-off, is in
 `roles/claude/DECISIONS.md`.
 

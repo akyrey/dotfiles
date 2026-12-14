@@ -1,4 +1,12 @@
 ---
+- name: Load the private Claude Code settings for this profile
+  ansible.builtin.include_vars:
+    file: "{{ item }}"
+  with_first_found:
+    - files: ["private-{{ dotfiles_profile }}.yml"]
+      paths: ["{{ role_path }}/vars"]
+      skip: true
+
 - name: Read the current Claude Code settings
   ansible.builtin.slurp:
     src: "{{ claude_dir }}/settings.json"
@@ -17,7 +25,7 @@
   ansible.builtin.copy:
     content: >-
       {{
-        claude_settings_defaults
+        claude_settings_seed
         | combine(claude_existing, recursive=true)
         | combine(claude_settings_enforced, recursive=true, list_merge='append_rp')
         | to_nice_json(indent=2)

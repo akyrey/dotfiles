@@ -55,6 +55,8 @@ claude_secret_file_patterns:
   - "credentials.json"
   # Composer credentials for private packages
   - "auth.json"
+  # Encrypted Obsidian notes (Meld Encrypt)
+  - "*.mdenc"
 
 # Extra secrets per machine profile, under the home directory (globs allowed)
 claude_profile_secret_home_paths:
@@ -77,6 +79,12 @@ claude_secret_home_paths_all: >-
 claude_settings_defaults:
   theme: dark
   tui: fullscreen
+  model: opus
+  # Effort for models without their own entry in modelSettings
+  effortLevel: high
+  modelSettings:
+    claude-opus-5-5:
+      effortLevel: medium
 
 claude_permission_deny: >-
   {{
@@ -109,6 +117,10 @@ claude_settings_common:
     blockWritesOutsideWorkingDirectories: true
   sandbox:
     enabled: true
+    # Docker reaches the host through its socket and can mount any path, so
+    # sandboxing it adds nothing; it runs outside with the usual prompts
+    excludedCommands:
+      - docker
     filesystem:
       denyRead: "{{ claude_sandbox_deny_read }}"
     credentials:
@@ -142,8 +154,18 @@ claude_settings_profile:
   personal: {}
   work: {}
 
+# Settings too private for a public repo (work paths, project details).
+# roles/claude/vars/private-<profile>.yml sets them when it exists; it is
+# vaulted. Same rules as above: _defaults only fill in missing keys.
+claude_settings_private_defaults: {}
+claude_settings_private: {}
+
+claude_settings_seed: >-
+  {{ claude_settings_defaults | combine(claude_settings_private_defaults, recursive=true) }}
+
 claude_settings_enforced: >-
   {{
     claude_settings_common
     | combine(claude_settings_profile[dotfiles_profile], recursive=true, list_merge='append_rp')
+    | combine(claude_settings_private, recursive=true, list_merge='append_rp')
   }}
