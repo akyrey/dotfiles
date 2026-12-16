@@ -184,8 +184,13 @@ claude_settings_common:
     # Docker reaches the host through its socket and can mount any path, so
     # sandboxing it adds nothing; it runs outside with the usual prompts.
     # A trailing " *" matches the command with any arguments.
+    # xenv is a per-project wrapper around docker (x is the zsh helper that
+    # finds the nearest one), so it is excluded for the same reason.
     excludedCommands:
       - docker *
+      - xenv *
+      - ./xenv *
+      - x *
     filesystem:
       denyRead: "{{ claude_sandbox_deny_read }}"
       allowRead: "{{ claude_ssh_public_keys }}"
