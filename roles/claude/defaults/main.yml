@@ -199,8 +199,19 @@ claude_settings_common:
     # xenv is a per-project wrapper around docker (x is the zsh helper that
     # finds the nearest one), so it is excluded for the same reason. Other
     # scripts that call docker stay sandboxed and use claude_docker_sockets.
+    # git's network commands go over SSH, which can't work in the sandbox:
+    # ~/.ssh (config, known_hosts) is hidden and ssh ignores its proxy, so it
+    # can't even resolve the host. They run outside; guard-bash.sh still asks
+    # before pushes to main. Bare forms too, in case " *" needs an argument.
     excludedCommands:
       - docker *
+      - git push
+      - git push *
+      - git pull
+      - git pull *
+      - git fetch
+      - git fetch *
+      - git ls-remote *
       - xenv *
       - ./xenv *
       - x *
