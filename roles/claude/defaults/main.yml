@@ -126,6 +126,18 @@ claude_ssh_agent_sockets:
   # Bitwarden from the Mac App Store
   - "{{ dotfiles_user_home }}/Library/Containers/com.bitwarden.desktop/Data/.bitwarden-ssh-agent.sock"
 
+# Docker's sockets, so scripts that call docker (make, test runners, ...)
+# work inside the sandbox; excludedCommands only matches the commands it lists
+# when run directly, not docker started from inside another script.
+# The CLI can't read the denied ~/.docker/config.json, so it ignores the
+# current context and dials /var/run/docker.sock, which Docker Desktop links
+# to its own socket; both paths are listed in case the link is resolved.
+# Whoever can reach the daemon can mount any path, so this trades the
+# sandbox's filesystem limits for Docker access.
+claude_docker_sockets:
+  - /var/run/docker.sock
+  - "{{ dotfiles_user_home }}/.docker/run/docker.sock"
+
 claude_sandbox_deny_read: >-
   {{
     claude_secret_home_paths_all
@@ -185,7 +197,8 @@ claude_settings_common:
     # sandboxing it adds nothing; it runs outside with the usual prompts.
     # A trailing " *" matches the command with any arguments.
     # xenv is a per-project wrapper around docker (x is the zsh helper that
-    # finds the nearest one), so it is excluded for the same reason.
+    # finds the nearest one), so it is excluded for the same reason. Other
+    # scripts that call docker stay sandboxed and use claude_docker_sockets.
     excludedCommands:
       - docker *
       - xenv *
@@ -205,7 +218,7 @@ claude_settings_common:
         - { name: ANTHROPIC_API_KEY, mode: deny }
         - { name: OPENAI_API_KEY, mode: deny }
     network:
-      allowUnixSockets: "{{ claude_ssh_agent_sockets }}"
+      allowUnixSockets: "{{ claude_ssh_agent_sockets + claude_docker_sockets }}"
       # Allowed without a prompt; other hosts ask first
       allowedDomains:
         - github.com
