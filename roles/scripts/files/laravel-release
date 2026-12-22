@@ -1,0 +1,300 @@
+#!/usr/bin/env bash
+# Release a Laravel project: bump, lock, changelog, commit, tag, push.
+set -euo pipefail
+
+readonly FILES=(composer.json composer.lock CHANGELOG.md)
+readonly GENERATOR=vendor/bin/conventional-changelog
+readonly WRAPPER_CONFIG=vendor/.laravel-release.php
+readonly SEMVER='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
+
+usage() {
+  cat <<'USAGE'
+Usage: laravel-release [-y] [-b BRANCH] [patch|minor|major|X.Y.Z]
+
+Without a version, one is suggested from the commits since the last tag.
+
+  -y         do not ask for confirmation
+  -b BRANCH  branch to release from (default: master)
+  -h         show this help
+
+Issue links (per repository):
+  git config release.issueUrl https://acme.atlassian.net/browse/ABC-   links ABC-123
+  git config release.issueUrl https://tracker.example.com/issues/      links #123
+
+Environment: RELEASE_PHP and RELEASE_COMPOSER override the commands used,
+e.g. RELEASE_PHP="docker compose exec -T app php".
+USAGE
+}
+
+info() { printf '\033[0;34m==>\033[0m %s\n' "$*"; }
+die() { printf '\033[0;31mError:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# --- running PHP and Composer ------------------------------------------------
+
+in_docker() { docker run --rm -u "$(id -u):$(id -g)" -v "$PWD":/ws -w /ws composer "$@"; }
+
+run_php() {
+  # RELEASE_* are deliberately unquoted: they may hold a command with arguments.
+  if [ -n "${RELEASE_PHP:-}" ]; then $RELEASE_PHP "$@"
+  elif [ -x ./xenv ]; then ./xenv run php "$@"
+  elif type -P php >/dev/null; then php "$@"
+  else in_docker php "$@"; fi
+}
+
+run_composer() {
+  if [ -n "${RELEASE_COMPOSER:-}" ]; then $RELEASE_COMPOSER "$@"
+  elif type -P composer >/dev/null; then composer "$@"
+  else in_docker composer "$@"; fi
+}
+
+# --- versions ----------------------------------------------------------------
+
+last_release_tag() { git tag --merged HEAD --sort=-v:refname | grep -E '^v?[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true; }
+
+suggest_level() { # range
+  local log
+  log="$(git log --format=%B "$1")"
+  if grep -qE '^[a-z]+(\(.+\))?!(\(.+\))?: |^BREAKING[ -]CHANGE: ' <<<"$log"; then
+    # Same rule as the changelog generator: before 1.0.0, breaking means minor.
+    case "$CURRENT" in 0.*) echo minor ;; *) echo major ;; esac
+  elif grep -qE '^feat(\(.+\))?: ' <<<"$log"; then echo minor
+  else echo patch; fi
+}
+
+resolve_version() { # patch|minor|major|X.Y.Z
+  local major minor patch
+  case "$1" in
+    patch | minor | major)
+      [[ "$CURRENT" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] ||
+        die "Cannot bump '$CURRENT' automatically: pass the full version."
+      IFS=. read -r major minor patch <<<"$CURRENT"
+      case "$1" in
+        major) echo "$((major + 1)).0.0" ;;
+        minor) echo "$major.$((minor + 1)).0" ;;
+        patch) echo "$major.$minor.$((patch + 1))" ;;
+      esac ;;
+    *)
+      [[ "${1#v}" =~ $SEMVER ]] || die "Invalid version '$1'."
+      echo "${1#v}" ;;
+  esac
+}
+
+# Replace only the text of the top-level "version", so formatting is untouched.
+# Nested "version" keys look the same as text, so each match is checked with jq.
+set_composer_version() { # new version
+  local nth=1 expected
+  expected="$(jq -S --arg v "$1" '.version = $v' composer.json)"
+  while NTH=$nth NEW=$1 perl -0777 -ne '
+      my $i = 0;
+      s/("version"\s*:\s*")[^"]*(")/++$i == $ENV{NTH} ? "$1$ENV{NEW}$2" : $&/ge;
+      exit 1 if $i < $ENV{NTH};
+      print;' composer.json >"$TMP/composer.json"; do
+    if [ "$(jq -S . "$TMP/composer.json")" = "$expected" ]; then
+      cat "$TMP/composer.json" >composer.json
+      return
+    fi
+    nth=$((nth + 1))
+  done
+  die "Could not update the version in composer.json."
+}
+
+# --- changelog ---------------------------------------------------------------
+
+bitbucket_slug() { # -> owner/repo, or nothing when origin is not on Bitbucket
+  git config remote.origin.url |
+    sed -nE 's#^(ssh://|https?://)?([^@/]+@)?[^:/]*bitbucket[^:/]*(:[0-9]+/|[:/])([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/?$#\4#p' |
+    sed 's/\.git$//'
+}
+
+# The project's own .changelog still applies; this adds correct Bitbucket URLs
+# and stops the generator from rewriting composer.json.
+write_generator_config() { # tag prefix
+  local slug issue_format=""
+  slug="$(bitbucket_slug)"
+  [ -z "$ISSUE_URL" ] || issue_format="${ISSUE_URL#https://}"
+  cat >"$WRAPPER_CONFIG" <<PHP
+<?php
+\$file = dirname(__DIR__) . '/.changelog';
+\$project = is_file(\$file) ? require \$file : [];
+\$slug = '$slug';
+\$issues = '${issue_format%/*}';
+\$bitbucket = \$slug === '' ? [] : [
+    'commitUrlFormat' => "bitbucket.org/\$slug/commits/{{hash}}",
+    'compareUrlFormat' => "bitbucket.org/\$slug/branches/compare/{{currentTag}}%0D{{previousTag}}",
+];
+return array_merge(
+    \$bitbucket,
+    \$project,
+    \$issues === '' ? [] : ['issueUrlFormat' => "\$issues/{{id}}"],
+    ['packageBump' => false, 'skipTag' => true, 'tagPrefix' => '$1', 'merged' => true]
+);
+PHP
+}
+
+# Link issues in the new section only, and print that section.
+link_issues() {
+  git show HEAD:CHANGELOG.md >"$TMP/old.md" 2>/dev/null || : >"$TMP/old.md"
+  ISSUE_URL="$ISSUE_URL" BITBUCKET="$(bitbucket_slug)" perl -0777 -e '
+    my ($path, $old_path) = @ARGV;
+    sub slurp { open my $f, "<", $_[0] or die "$_[0]: $!\n"; my $c = <$f>; $c // "" }
+    my ($new, $old) = (slurp($path), slurp($old_path));
+    my $header = qr/<!---? BEGIN HEADER -->.*?<!---? END HEADER -->\s*/s;
+    $old =~ s/$header//;
+    $old =~ s/^\s+//;
+    my $head = $new =~ s/^($header)// ? $1 : "";
+    my $tail = "";
+    if (length $old && length $new >= length $old && substr($new, -length $old) eq $old) {
+      $tail = $old;
+      $new = substr($new, 0, length($new) - length $old);
+    }
+    if (my $url = $ENV{ISSUE_URL}) {
+      my ($base, $key) = $url =~ m{^(.*/)([^/]*)$};
+      my $text = length $key ? $key : "#";
+      # The generator links every "#9" footer; with a key, that is not an issue.
+      $new =~ s{\[(#\d+)\]\(\Q$base\E\d+\)}{$1}g if length $key;
+      # First alternative skips links that already exist.
+      $new =~ s{(\[[^\]]*\]\([^)]*\))|(?<![\w/#-])\Q$text\E(\d+)\b}
+               {defined $1 ? $1 : "[$text$2]($base$key$2)"}ge;
+    } elsif ($ENV{BITBUCKET}) {
+      # Bitbucket Cloud removed its issue tracker: a link would be dead.
+      $new =~ s{\[(#[^\]]+)\]\([^)]*/issues/[^)]*\)}{$1}g;
+    }
+    open my $out, ">", $path or die "$path: $!\n";
+    print $out $head, $new, $tail;
+    close $out or die "$path: $!\n";
+    print $new;
+  ' CHANGELOG.md "$TMP/old.md"
+}
+
+generate_changelog() { # version, tag prefix, last tag (may be empty)
+  local range=--first-release
+  [ -z "$3" ] || range="--from-tag=$3"
+  write_generator_config "$2"
+  run_php "$GENERATOR" --config="$WRAPPER_CONFIG" --ver="$1" --no-tag "$range" >"$TMP/generator.log" 2>&1 ||
+    { cat "$TMP/generator.log" >&2; die "The changelog generator failed."; }
+  [ -n "$(git status --porcelain -- CHANGELOG.md)" ] ||
+    { cat "$TMP/generator.log" >&2; die "CHANGELOG.md was not updated."; }
+}
+
+# --- flow --------------------------------------------------------------------
+
+confirm() { # question
+  local answer=""
+  [ "$ASSUME_YES" = 0 ] || return 0
+  read -r -p "$1 [y/N] " answer || true
+  [[ "$answer" =~ ^[Yy] ]]
+}
+
+RESTORE=0
+TMP=""
+# shellcheck disable=SC2329 # called by the trap
+cleanup() {
+  local status=$? file
+  if [ "$RESTORE" = 1 ]; then
+    info "Nothing released: restoring ${FILES[*]}"
+    for file in "${FILES[@]}"; do
+      git reset -q -- "$file" 2>/dev/null || true
+      if git cat-file -e "HEAD:$file" 2>/dev/null; then git checkout -q -- "$file"; else rm -f "$file"; fi
+    done
+  fi
+  rm -f "$WRAPPER_CONFIG"
+  [ -z "$TMP" ] || rm -rf "$TMP"
+  exit "$status"
+}
+
+check_project() {
+  local tool
+  for tool in git jq perl; do type -P "$tool" >/dev/null || die "$tool is required."; done
+  [ -z "$(git status --porcelain --untracked-files=no)" ] || die "There are uncommitted changes: commit or stash them first."
+  [ -z "$ISSUE_URL" ] || [[ "$ISSUE_URL" =~ ^https://[A-Za-z0-9._:/~-]+$ ]] || die "release.issueUrl must be a plain https:// URL."
+}
+
+check_branch() {
+  local file
+  for file in composer.json composer.lock; do
+    git ls-files --error-unmatch "$file" >/dev/null 2>&1 || die "$file is not tracked by git."
+  done
+  [ ! -e CHANGELOG.md ] || git ls-files --error-unmatch CHANGELOG.md >/dev/null 2>&1 || die "CHANGELOG.md exists but is not tracked by git."
+  [ -f "$GENERATOR" ] || die "$GENERATOR not found: install marcocesarato/php-conventional-changelog."
+  CURRENT="$(jq -r '.version // empty' composer.json)"
+  [ -n "$CURRENT" ] || die "composer.json has no \"version\"."
+}
+
+main() {
+  ASSUME_YES=0
+  local branch=master opt
+  while getopts 'yb:h' opt; do
+    case "$opt" in
+      y) ASSUME_YES=1 ;;
+      b) branch="$OPTARG" ;;
+      h) usage; exit 0 ;;
+      *) usage >&2; exit 2 ;;
+    esac
+  done
+  shift $((OPTIND - 1))
+  [ $# -le 1 ] || { usage >&2; exit 2; }
+
+  local root requested="${1:-}"
+  root="$(git rev-parse --show-toplevel 2>/dev/null)" || die "Not inside a git repository."
+  cd "$root"
+  ISSUE_URL="$(git config release.issueUrl || true)"
+  check_project
+
+  info "Updating $branch"
+  git checkout -q "$branch"
+  git fetch -q --tags origin "$branch"
+  git merge -q --ff-only "origin/$branch" || die "$branch has diverged from origin/$branch."
+  check_branch
+
+  local last_tag prefix=v range=HEAD
+  last_tag="$(last_release_tag)"
+  if [ -n "$last_tag" ]; then
+    range="$last_tag..HEAD"
+    [[ "$last_tag" == v* ]] || prefix=""
+    [ "${last_tag#v}" = "$CURRENT" ] || info "Note: composer.json says $CURRENT but the last tag is $last_tag"
+  elif [ -n "$(git tag)" ]; then
+    die "None of the tags on $branch look like v1.2.3 or 1.2.3."
+  fi
+  [ -n "$(git log -1 --format=%h "$range")" ] || die "No commits since $last_tag."
+
+  if [ -z "$requested" ]; then
+    requested="$(suggest_level "$range")"
+    if [ "$ASSUME_YES" = 0 ]; then
+      local answer=""
+      read -r -p "Current version $CURRENT. Release patch, minor, major or X.Y.Z? [$requested] " answer || true
+      requested="${answer:-$requested}"
+    fi
+  fi
+  local version tag
+  version="$(resolve_version "$requested")"
+  tag="$prefix$version"
+  ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null || die "Tag $tag already exists."
+
+  TMP="$(mktemp -d "${TMPDIR:-/tmp}/laravel-release.XXXXXX")"
+  trap cleanup EXIT
+  trap 'exit 130' INT TERM
+  RESTORE=1
+
+  info "Bumping $CURRENT -> $version"
+  set_composer_version "$version"
+  # Only the lock's hash has to change: leave vendor/ and project scripts alone.
+  run_composer update --lock --no-install --no-scripts --no-interaction --quiet || die "composer update --lock failed."
+
+  info "Generating the changelog"
+  generate_changelog "$version" "$prefix" "$last_tag"
+  link_issues
+  [ -n "$ISSUE_URL" ] || info "Issues are not linked: set release.issueUrl (see laravel-release -h)"
+  git --no-pager diff --stat
+
+  confirm "Release $version: commit, tag $tag and push to origin/$branch?" || die "Cancelled."
+
+  git add -- "${FILES[@]}"
+  git commit -q -m "chore(release): $version"
+  RESTORE=0
+  git tag -a "$tag" -m "$tag" || die "Committed, but tagging failed. Tag $tag by hand, then push."
+  git push --atomic origin "$branch" "refs/tags/$tag" ||
+    die "Committed and tagged locally, but the push failed. Retry with: git push --atomic origin $branch $tag"
+  info "Released $tag"
+}
+
+main "$@"

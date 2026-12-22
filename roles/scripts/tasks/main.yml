@@ -52,3 +52,12 @@
   tags:
     - install
     - scripts
+
+- name: Create symlink to ~/.local/bin/laravel-release
+  ansible.builtin.file:
+    src: "{{ dotfiles_home }}/roles/scripts/files/laravel-release"
+    dest: "{{ dotfiles_user_home }}/.local/bin/laravel-release"
+    state: link
+  tags:
+    - install
+    - scripts
