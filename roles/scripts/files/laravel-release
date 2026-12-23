@@ -2,7 +2,6 @@
 # Release a Laravel project: bump, lock, changelog, commit, tag, push.
 set -euo pipefail
 
-readonly FILES=(composer.json composer.lock CHANGELOG.md)
 readonly GENERATOR=vendor/bin/conventional-changelog
 readonly WRAPPER_CONFIG=vendor/.laravel-release.php
 readonly SEMVER='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'
@@ -26,7 +25,11 @@ e.g. RELEASE_PHP="docker compose exec -T app php".
 USAGE
 }
 
+# Files that go into the release commit; CHANGELOG.md joins if it can be generated.
+FILES=(composer.json composer.lock)
+
 info() { printf '\033[0;34m==>\033[0m %s\n' "$*"; }
+warn() { printf '\033[0;33mWarning:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[0;31mError:\033[0m %s\n' "$*" >&2; exit 1; }
 
 # --- running PHP and Composer ------------------------------------------------
@@ -214,14 +217,20 @@ check_branch() {
   for file in composer.json composer.lock; do
     git ls-files --error-unmatch "$file" >/dev/null 2>&1 || die "$file is not tracked by git."
   done
-  [ ! -e CHANGELOG.md ] || git ls-files --error-unmatch CHANGELOG.md >/dev/null 2>&1 || die "CHANGELOG.md exists but is not tracked by git."
-  [ -f "$GENERATOR" ] || die "$GENERATOR not found: install marcocesarato/php-conventional-changelog."
+  if [ -f "$GENERATOR" ]; then
+    [ ! -e CHANGELOG.md ] || git ls-files --error-unmatch CHANGELOG.md >/dev/null 2>&1 || die "CHANGELOG.md exists but is not tracked by git."
+    WITH_CHANGELOG=1
+    FILES+=(CHANGELOG.md)
+  else
+    warn "$GENERATOR not found: releasing without a changelog. To get one, install marcocesarato/php-conventional-changelog."
+  fi
   CURRENT="$(jq -r '.version // empty' composer.json)"
   [ -n "$CURRENT" ] || die "composer.json has no \"version\"."
 }
 
 main() {
   ASSUME_YES=0
+  WITH_CHANGELOG=0
   local branch=master opt
   while getopts 'yb:h' opt; do
     case "$opt" in
@@ -280,10 +289,12 @@ main() {
   # Only the lock's hash has to change: leave vendor/ and project scripts alone.
   run_composer update --lock --no-install --no-scripts --no-interaction --quiet || die "composer update --lock failed."
 
-  info "Generating the changelog"
-  generate_changelog "$version" "$prefix" "$last_tag"
-  link_issues
-  [ -n "$ISSUE_URL" ] || info "Issues are not linked: set release.issueUrl (see laravel-release -h)"
+  if [ "$WITH_CHANGELOG" = 1 ]; then
+    info "Generating the changelog"
+    generate_changelog "$version" "$prefix" "$last_tag"
+    link_issues
+    [ -n "$ISSUE_URL" ] || info "Issues are not linked: set release.issueUrl (see laravel-release -h)"
+  fi
   git --no-pager diff --stat
 
   confirm "Release $version: commit, tag $tag and push to origin/$branch?" || die "Cancelled."
