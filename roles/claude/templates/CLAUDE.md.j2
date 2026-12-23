@@ -23,3 +23,11 @@
 - Code and data here belong to my employer: don't send them to external
   services beyond the ones the task needs.
 {% endif %}
+
+## Sandbox
+
+- `./xenv` runs outside the sandbox, but only as a command of its own: not
+  after `cd … &&`, in a pipeline or inside another script. Use the project
+  as the working directory instead. Inside the sandbox it can't see `.env`
+  files, takes them for missing and tries to overwrite them with the
+  examples. If it ever reports a missing `.env`, stop and ask me.

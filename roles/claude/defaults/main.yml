@@ -212,8 +212,11 @@ claude_settings_common:
       - git fetch
       - git fetch *
       - git ls-remote *
+      - xenv
       - xenv *
+      - ./xenv
       - ./xenv *
+      - x
       - x *
     filesystem:
       denyRead: "{{ claude_sandbox_deny_read }}"
