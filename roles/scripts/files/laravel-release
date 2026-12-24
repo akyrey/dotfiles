@@ -44,7 +44,8 @@ resolve_command() { # tool, version pattern, override, xenv forms...
   if [ -n "$override" ]; then echo "$override"; return; fi
   if [ -x ./xenv ]; then
     for command in "$@"; do
-      output="$($command --version --no-ansi 2>&1)" || true
+      # Some xenv scripts force colours: drop the codes or the pattern won't match.
+      output="$($command --version --no-ansi 2>&1 | perl -pe 's/\e\[[0-9;?]*[A-Za-z]|\r//g')" || true
       if grep -qE "$pattern" <<<"$output"; then echo "$command"; return; fi
       tried="$tried"$'\n'"  $command: $(head -n 3 <<<"$output")"
     done
