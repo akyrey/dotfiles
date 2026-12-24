@@ -62,8 +62,10 @@ resolve_commands() {
 }
 
 # Only the lock's hash has to change: leave vendor/ and project scripts alone.
+# Versions stay pinned and nothing is installed, so it does not matter whether the
+# PHP running Composer (often the bare Docker image) has the project's extensions.
 update_lock() {
-  $COMPOSER_COMMAND update --lock --no-install --no-scripts --no-interaction >"$TMP/composer.log" 2>&1 ||
+  $COMPOSER_COMMAND update --lock --no-install --no-scripts --ignore-platform-reqs --no-interaction >"$TMP/composer.log" 2>&1 ||
     { cat "$TMP/composer.log" >&2; die "composer update --lock failed."; }
   ! git diff --quiet -- composer.lock ||
     { cat "$TMP/composer.log" >&2; die "composer.lock was not updated."; }
